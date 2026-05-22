@@ -1,0 +1,8 @@
+ADDTIONAL RULES
+1. Always create a unit test for our code.
+2. Create and Update a change.log file for new change
+3. Always create a summary for every new feature added 
+4. Never put business logics inside controllers.
+5. Always create custom exception
+6. keep methods Small
+7. Every features require a validation.

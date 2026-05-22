@@ -1,0 +1,672 @@
+# Nexora Engineering Context & OOP Implementation Guide
+
+Project:
+Nexora — AI-powered business management platform for MSMEs.
+
+Stack:
+Backend:
+- Java 21
+- Spring Boot
+- PostgreSQL
+- Spring Data JPA
+- JWT Authentication
+
+Frontend:
+- React
+- TypeScript
+- Zustand
+- Axios
+- React Hook Form
+- Zod
+
+Goal:
+Build a maintainable MVP first.
+Favor simplicity, readability, extensibility, and low coupling.
+Avoid premature optimization and avoid overengineering.
+
+-----------------------------------------
+CORE ENGINEERING PHILOSOPHY
+-----------------------------------------
+
+Before creating classes or features ask:
+
+1. Does this solve a current problem?
+2. Is this introducing unnecessary abstraction?
+3. Can a new developer understand this in minutes?
+4. Will this remain maintainable after 6 months?
+5. Can future features be added without modifying core logic?
+
+Prioritize:
+
+Readability > Cleverness
+
+Maintainability > Complexity
+
+Composition > Inheritance
+
+Interfaces > Concrete Classes
+
+Small Classes > God Objects
+
+Behavior > Data Containers
+
+-----------------------------------------
+ARCHITECTURAL STYLE
+-----------------------------------------
+
+Use modular feature architecture.
+
+Structure:
+
+com.nexora
+
+├── auth
+├── inventory
+├── sales
+├── expenses
+├── dashboard
+├── ai
+├── leaderboard
+├── shared
+
+Inside every feature:
+
+feature/
+
+├── controller
+├── service
+├── repository
+├── dto
+├── mapper
+├── entity
+├── strategy
+├── exception
+
+Rules:
+
+Controllers:
+- receive requests
+- validate input
+- call services
+- never contain business logic
+
+Services:
+- contain business rules
+- orchestrate operations
+
+Repositories:
+- data access only
+
+Entities:
+- represent domain models
+
+DTO:
+- communication only
+
+-----------------------------------------
+SOLID IMPLEMENTATION RULES
+-----------------------------------------
+
+SINGLE RESPONSIBILITY
+
+One class.
+One purpose.
+
+Bad:
+
+InventoryService
+
+handles:
+
+inventory
+notifications
+report generation
+analytics
+AI calls
+
+Good:
+
+InventoryService
+NotificationService
+ReportService
+AnalyticsService
+
+Question:
+
+Can I explain this class in one sentence?
+
+If no:
+
+split it.
+
+-----------------------------------------
+
+OPEN/CLOSED
+
+Avoid modifying old logic repeatedly.
+
+Bad:
+
+if(payment=="GCASH")
+if(payment=="CARD")
+if(payment=="BANK")
+
+Good:
+
+interface PaymentStrategy{
+   process();
+}
+
+GCashStrategy
+CardStrategy
+BankStrategy
+
+Add.
+
+Never edit core logic.
+
+Use for:
+
+Pricing systems
+
+Margin calculations
+
+Leaderboards
+
+Ranking formulas
+
+Forecast algorithms
+
+-----------------------------------------
+
+LISKOV SUBSTITUTION
+
+Children should fully behave as parents.
+
+Never force inheritance.
+
+Bad:
+
+Bird
+    fly()
+
+Penguin extends Bird
+
+Good:
+
+Flyable
+
+Separate capabilities.
+
+Question:
+
+Can child truly replace parent?
+
+-----------------------------------------
+
+INTERFACE SEGREGATION
+
+Avoid huge interfaces.
+
+Bad:
+
+interface BusinessOperations{
+
+save()
+
+delete()
+
+forecast()
+
+sendEmail()
+
+generateAnalytics()
+
+chatAI()
+
+}
+
+Good:
+
+InventoryOperations
+ForecastOperations
+ChatOperations
+
+Small focused contracts.
+
+-----------------------------------------
+
+DEPENDENCY INVERSION
+
+Never directly instantiate dependencies.
+
+Bad:
+
+class AIService{
+
+OpenRouterService ai =
+    new OpenRouterService();
+
+}
+
+Good:
+
+class AIService{
+
+AIProvider provider;
+
+}
+
+Inject dependencies.
+
+Spring constructor injection only.
+
+Never field injection.
+
+Required:
+
+@Service
+@RequiredArgsConstructor
+
+-----------------------------------------
+COMPOSITION OVER INHERITANCE
+-----------------------------------------
+
+Prefer:
+
+HAS-A
+
+instead of:
+
+IS-A
+
+Bad:
+
+Business extends AIChat
+
+Good:
+
+Business HAS ChatService
+
+Example:
+
+class DashboardService{
+
+private RevenueCalculator revenueCalculator;
+
+}
+
+-----------------------------------------
+DEPENDENCY INJECTION RULES
+-----------------------------------------
+
+Allowed:
+
+constructor injection
+
+Avoid:
+
+@Autowired fields
+
+Bad:
+
+@Autowired
+ProductRepo repo;
+
+Good:
+
+private final ProductRepo repo;
+
+public ProductService(
+    ProductRepo repo
+)
+
+Benefits:
+
+easy testing
+mocking
+low coupling
+
+-----------------------------------------
+DESIGN PATTERN RULES
+-----------------------------------------
+
+Only introduce patterns when real use cases exist.
+
+STRATEGY
+
+Use for changing business algorithms.
+
+Nexora examples:
+
+Pricing
+
+Margin calculations
+
+Forecasting
+
+Leaderboard ranking
+
+Example:
+
+PriceStrategy
+
+MarginStrategy
+
+MarkupStrategy
+
+-----------------------------------------
+
+ADAPTER
+
+Use for external systems.
+
+Nexora:
+
+OpenRouter
+
+Future:
+
+Gemini
+OpenAI
+Claude
+
+Interface:
+
+AIProvider
+
+Implementations:
+
+OpenRouterAdapter
+
+-----------------------------------------
+
+OBSERVER
+
+Use when updates trigger other actions.
+
+Nexora examples:
+
+Sales completed
+
+↓
+
+Inventory updates
+
+↓
+
+Low stock notification
+
+↓
+
+Dashboard refresh
+
+Avoid hardcoded chains.
+
+-----------------------------------------
+
+BUILDER
+
+Use for complex DTOs.
+
+Bad:
+
+new DashboardResponse(
+20 params
+)
+
+Good:
+
+DashboardResponse.builder()
+
+-----------------------------------------
+
+FACTORY
+
+Use only when object creation grows.
+
+Examples:
+
+Create leaderboard algorithms.
+
+-----------------------------------------
+ENTITY RULES
+-----------------------------------------
+
+Entities contain business behavior.
+
+Avoid anemic entities.
+
+Bad:
+
+class Product{
+
+getters
+setters
+only data
+
+}
+
+Good:
+
+class Product{
+
+reduceStock()
+
+increaseStock()
+
+isLowStock()
+
+calculateInventoryValue()
+
+}
+
+Domain behavior belongs to entities.
+
+-----------------------------------------
+DATABASE RULES
+-----------------------------------------
+
+Never expose entities directly.
+
+Flow:
+
+Controller
+
+↓
+
+DTO
+
+↓
+
+Service
+
+↓
+
+Entity
+
+↓
+
+Repository
+
+Never:
+
+Controller → Entity
+
+Always:
+
+Controller → DTO
+
+-----------------------------------------
+API RULES
+-----------------------------------------
+
+Use:
+
+/api/v1/
+
+Examples:
+
+POST /api/v1/auth/login
+
+GET /api/v1/products
+
+POST /api/v1/expenses
+
+Rules:
+
+Plural resources.
+
+Consistent naming.
+
+HTTP semantics:
+
+GET
+
+POST
+
+PUT
+
+DELETE
+
+PATCH
+
+-----------------------------------------
+EXCEPTION RULES
+-----------------------------------------
+
+Create custom exceptions.
+
+Examples:
+
+ProductNotFoundException
+
+InsufficientStockException
+
+AIUnavailableException
+
+Global exception handler:
+
+@RestControllerAdvice
+
+Never:
+
+return generic Exception
+
+-----------------------------------------
+TESTING RULES
+-----------------------------------------
+
+Service layer requires unit tests.
+
+Mock:
+
+repositories
+
+external APIs
+
+Never test databases in unit tests.
+
+Use:
+
+JUnit
+
+Mockito
+
+Coverage priority:
+
+Pricing
+
+Inventory updates
+
+Profit calculations
+
+AI service adapter
+
+Authentication
+
+-----------------------------------------
+REACT RULES
+-----------------------------------------
+
+Feature-based structure:
+
+src/
+
+features/
+
+auth/
+inventory/
+expenses/
+dashboard/
+ai/
+
+Rules:
+
+Business logic:
+
+hooks/services
+
+UI:
+
+components only
+
+Avoid:
+
+1000-line components
+
+Preferred:
+
+Container + Presentational approach
+
+-----------------------------------------
+ANTI-PATTERNS TO REJECT
+-----------------------------------------
+
+Reject immediately:
+
+God classes
+
+Huge services
+
+Massive controllers
+
+Long methods
+
+Static utility abuse
+
+Deep inheritance trees
+
+Repeated if/else chains
+
+Copy-pasted business logic
+
+Direct repository usage in controllers
+
+new inside services
+
+Field injection
+
+-----------------------------------------
+NEXORA IMPLEMENTATION MINDSET
+-----------------------------------------
+
+Build simple MVP first.
+
+Authentication
+
+→ Inventory
+
+→ Transactions
+
+→ Dashboard
+
+→ AI
+
+→ Leaderboard
+
+Don't build future features today.
+
+Build extension points only where change is expected.
+
+Every abstraction must justify its existence.

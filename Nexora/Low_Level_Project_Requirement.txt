@@ -1,0 +1,790 @@
+# Nexora — Low-Level Requirements (MVP Prioritized)
+
+Role: Product Manager → Technical Requirements Breakdown
+Stack Assumption:
+
+* Backend: Java + Spring Boot
+* Frontend: React + TypeScript
+* Database: PostgreSQL
+* Authentication: JWT + Refresh Tokens
+* AI: OpenRouter API
+* Charts: Recharts
+* ORM: Spring Data JPA / Hibernate
+* Deployment: Docker
+* Architecture: Layered + Domain Driven Modules
+* Pattern Focus: Strategy, Factory, Builder, Adapter, Observer
+
+---
+
+# 1. MVP Prioritization
+
+Use MoSCoW prioritization:
+
+## MUST HAVE (MVP Release)
+
+Critical for first usable version:
+
+### User Management
+
+* Registration
+* Login
+* JWT Authentication
+* User profile
+
+### Inventory Management
+
+* Add inventory item
+* Update inventory item
+* Delete inventory item
+* Stock quantity tracking
+
+### Transaction & Expense Logging
+
+* Record income
+* Record expense
+* Transaction history
+
+### Automated Margin Calculator
+
+* Cost input
+* Margin input
+* Automatic selling price
+
+### Dashboard
+
+* Revenue summary
+* Expense summary
+* Net profit
+* Basic charts
+
+### AI Assistant
+
+* OpenRouter chat integration
+* Chat history
+
+### Basic Leaderboard
+
+* Rank users based on monthly net profit
+
+---
+
+## SHOULD HAVE
+
+### Profit Simulation Sandbox
+
+* Simulate:
+
+  * Cost
+  * Units sold
+  * Overhead expenses
+  * projected profit
+
+### Notifications
+
+* Low stock alerts
+* Weekly business summary
+
+---
+
+## COULD HAVE
+
+### Branch management
+
+### Multi-business support
+
+### Advanced forecasting
+
+### Social community features
+
+---
+
+## WON'T HAVE FOR MVP
+
+* Complex accounting modules
+* Invoice generation
+* Tax filing
+* AI financial prediction
+* Offline synchronization
+* Real-time collaboration
+
+---
+
+# 2. Functional Requirements
+
+---
+
+# Module: Authentication
+
+### FR-AUTH-001
+
+System shall allow users to register.
+
+Input:
+
+* email
+* password
+* business name
+* owner name
+
+Validation:
+
+Email:
+
+* unique
+* valid format
+
+Password:
+
+Minimum:
+
+* 8 chars
+* uppercase
+* lowercase
+* number
+
+---
+
+### FR-AUTH-002
+
+System shall authenticate users.
+
+Output:
+
+```json
+{
+ accessToken:"",
+ refreshToken:"",
+ user:{}
+}
+```
+
+---
+
+### FR-AUTH-003
+
+System shall invalidate tokens on logout.
+
+---
+
+# Module: Inventory
+
+### FR-INV-001
+
+User can create inventory item.
+
+Fields:
+
+```ts
+name
+sku
+costPrice
+sellingPrice
+quantity
+category
+description
+```
+
+Validation:
+
+costPrice>0
+
+quantity>=0
+
+---
+
+### FR-INV-002
+
+System updates stock quantity after transaction.
+
+Pattern:
+
+Observer
+
+Reason:
+
+Inventory reacts automatically when transactions occur.
+
+---
+
+### FR-INV-003
+
+System alerts when:
+
+quantity<minimumThreshold
+
+---
+
+# Module: Expense Tracking
+
+### FR-EXP-001
+
+User creates expense record
+
+Fields:
+
+```ts
+title
+category
+amount
+date
+description
+```
+
+Expense Categories:
+
+* utilities
+* logistics
+* salary
+* rent
+* marketing
+* others
+
+---
+
+# Module: Sales
+
+### FR-SALE-001
+
+Record sales transaction
+
+Fields:
+
+```ts
+transactionDate
+productId
+quantity
+sellingPrice
+```
+
+Business Rule:
+
+quantity cannot exceed inventory
+
+---
+
+### FR-SALE-002
+
+Net income auto-calculated
+
+Formula:
+
+```text
+profit=(sellingPrice-costPrice)*quantity
+```
+
+---
+
+# Module: Margin Calculator
+
+### FR-MARGIN-001
+
+System automatically computes suggested selling price
+
+Inverse Margin Formula:
+
+SellingPrice=\frac{Cost}{1-Margin}
+
+Example:
+
+Cost=100
+
+Margin=.30
+
+Output:
+
+142.86
+
+---
+
+### FR-MARGIN-002
+
+System recalculates values in real time.
+
+Frontend:
+
+debounced computation
+
+Delay:
+
+300ms
+
+---
+
+# Module: Dashboard
+
+### FR-DASH-001
+
+Display:
+
+* Total revenue
+* Total expenses
+* Net income
+* inventory value
+
+---
+
+### FR-DASH-002
+
+Charts:
+
+* Monthly revenue
+* Expense distribution
+* Profit trend
+
+---
+
+# Module: AI Assistant
+
+### FR-AI-001
+
+User submits prompt.
+
+---
+
+### FR-AI-002
+
+System forwards prompt to OpenRouter.
+
+Pattern:
+
+Adapter Pattern
+
+Reason:
+
+Decouple vendor implementation.
+
+Interface:
+
+```java
+public interface AIProvider{
+    ChatResponse ask(ChatRequest request);
+}
+```
+
+Implementation:
+
+```java
+public class OpenRouterAdapter
+implements AIProvider
+```
+
+---
+
+### FR-AI-003
+
+Store conversation history.
+
+Fields:
+
+```java
+userId
+message
+sender
+timestamp
+```
+
+---
+
+# Module: Leaderboard
+
+### FR-LB-001
+
+System computes rankings.
+
+Formula:
+
+score:
+
+```text
+monthlyNetProfit
+```
+
+---
+
+### FR-LB-002
+
+Update leaderboard daily.
+
+Scheduled Job:
+
+```java
+@Scheduled
+```
+
+---
+
+# 3. Non-Functional Requirements
+
+### Performance
+
+Dashboard load:
+
+<2 seconds
+
+API:
+
+<500ms average
+
+---
+
+### Availability
+
+99%
+
+---
+
+### Security
+
+Passwords:
+
+BCrypt
+
+JWT expiration:
+
+15 mins
+
+Refresh:
+
+7 days
+
+HTTPS mandatory
+
+---
+
+### Database
+
+Use indexes:
+
+```sql
+users(email)
+products(sku)
+transactions(user_id)
+expenses(user_id)
+```
+
+---
+
+### Scalability
+
+Backend services must be stateless
+
+---
+
+# 4. Domain Model
+
+Core entities:
+
+```text
+User
+Business
+Product
+Inventory
+Transaction
+Expense
+Leaderboard
+ChatSession
+ChatMessage
+```
+
+Relationships:
+
+```text
+User
+   |
+Business
+   |
+Products
+   |
+Transactions
+
+User
+   |
+Expenses
+
+User
+   |
+ChatSession
+   |
+ChatMessages
+```
+
+---
+
+# 5. Database Schema
+
+## users
+
+```sql
+id UUID PK
+email
+password
+owner_name
+business_name
+created_at
+```
+
+---
+
+## products
+
+```sql
+id UUID PK
+user_id FK
+name
+sku
+cost_price
+selling_price
+quantity
+minimum_threshold
+```
+
+---
+
+## transactions
+
+```sql
+id UUID PK
+user_id FK
+product_id FK
+quantity
+revenue
+profit
+date
+```
+
+---
+
+## expenses
+
+```sql
+id UUID PK
+user_id FK
+title
+amount
+category
+date
+```
+
+---
+
+## leaderboard
+
+```sql
+id UUID
+user_id
+score
+rank
+```
+
+---
+
+## chat_messages
+
+```sql
+id UUID
+user_id
+sender
+message
+timestamp
+```
+
+---
+
+# 6. Backend Package Structure
+
+```text
+com.nexora
+
+├── auth
+├── inventory
+├── expenses
+├── sales
+├── dashboard
+├── ai
+├── leaderboard
+├── shared
+│
+├── controller
+├── service
+├── repository
+├── dto
+├── mapper
+├── entity
+```
+
+Feature-based modularization preferred.
+
+---
+
+# 7. API Endpoints
+
+Authentication
+
+```http
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/refresh
+POST /api/auth/logout
+```
+
+Inventory
+
+```http
+GET /api/products
+POST /api/products
+PUT /api/products/{id}
+DELETE /api/products/{id}
+```
+
+Sales
+
+```http
+POST /api/sales
+GET /api/sales
+```
+
+Expenses
+
+```http
+POST /api/expenses
+GET /api/expenses
+```
+
+Dashboard
+
+```http
+GET /api/dashboard
+```
+
+AI
+
+```http
+POST /api/ai/chat
+GET /api/ai/history
+```
+
+Leaderboard
+
+```http
+GET /api/leaderboard
+```
+
+---
+
+# 8. Recommended OOP Patterns
+
+### Strategy Pattern
+
+Use:
+
+profit calculations
+
+Future:
+
+multiple pricing algorithms
+
+```java
+PriceStrategy
+   |
+MarginStrategy
+MarkupStrategy
+```
+
+---
+
+### Adapter Pattern
+
+Use:
+
+OpenRouter abstraction
+
+---
+
+### Observer Pattern
+
+Use:
+
+inventory updates after sales
+
+---
+
+### Builder Pattern
+
+Use:
+
+complex DTO creation
+
+```java
+DashboardResponse.builder()
+```
+
+---
+
+# 9. React Structure
+
+```text
+src/
+
+features/
+    auth/
+    inventory/
+    expenses/
+    dashboard/
+    ai/
+    leaderboard/
+
+components/
+
+services/
+
+hooks/
+
+types/
+
+pages/
+```
+
+State:
+
+* Zustand
+
+API:
+
+* Axios wrapper
+
+Form:
+
+* React Hook Form
+
+Validation:
+
+* Zod
+
+---
+
+# 10. Sprint Recommendation
+
+Sprint 1:
+
+* Authentication
+* Inventory CRUD
+
+Sprint 2:
+
+* Sales
+* Expense tracking
+
+Sprint 3:
+
+* Dashboard
+* Margin calculator
+
+Sprint 4:
+
+* AI Assistant
+
+Sprint 5:
+
+* Leaderboard
+
+This sequence gets Nexora to a functioning MVP quickly while avoiding overengineering and keeping the architecture extensible.
