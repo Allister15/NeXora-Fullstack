@@ -1,8 +1,6 @@
-Here is a polished, professional, and well-structured version of your application profile. The phrasing has been elevated to sound like a compelling startup pitch or project proposal while retaining all of your core mechanics, features, and technical components.
 
----
 
-# 🚀 Project Pitch: Nexora
+# App Nane: Nexora
 
 ## Executive Summary
 
