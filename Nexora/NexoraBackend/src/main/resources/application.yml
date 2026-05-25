@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: nexora-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Nexora}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:REDACTED}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+
+nexora:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bits-secret-key!!}
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  openrouter:
+    api-key: ${OPENROUTER_API_KEY:REDACTED_OPENROUTER_KEY}
+    base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api}
+    model: ${OPENROUTER_MODEL:openai/gpt-oss-120b:free}
+  leaderboard:
+    enabled: ${LEADERBOARD_ENABLED:true}
+    cron: ${LEADERBOARD_CRON:0 0 2 * * ?}
+  admin-seed:
+    accounts:
+      - email: NelsonAdmin@nexora.admin.com
+        owner-name: Nelson
+        password: ${ADMIN_NELSON_PASSWORD:N3lson@Nexora2026}
+      - email: CharlesAdmin@nexora.admin.com
+        owner-name: Charles
+        password: ${ADMIN_CHARLES_PASSWORD:Ch4rles@Nexora2026}
+      - email: ArjayAdmin@nexora.admin.com
+        owner-name: Arjay
+        password: ${ADMIN_ARJAY_PASSWORD:Arj4y@Nexora2026}
+      - email: VincentAdmin@nexora.admin.com
+        owner-name: Vincent
+        password: ${ADMIN_VINCENT_PASSWORD:V1ncent@Nexora2026}
+
+springdoc:
+  api-docs:
+    path: /api/v1/docs
+  swagger-ui:
+    path: /api/v1/swagger-ui.html

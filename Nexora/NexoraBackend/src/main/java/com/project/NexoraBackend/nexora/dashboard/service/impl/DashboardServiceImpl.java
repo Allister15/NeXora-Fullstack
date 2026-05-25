@@ -1,0 +1,86 @@
+package com.project.NexoraBackend.nexora.dashboard.service.impl;
+
+import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
+import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.CategorySlice;
+import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.ChartPoint;
+import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.Summary;
+import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
+import com.project.NexoraBackend.nexora.expenses.entity.Expense;
+import com.project.NexoraBackend.nexora.expenses.repository.ExpenseRepository;
+import com.project.NexoraBackend.nexora.inventory.entity.Product;
+import com.project.NexoraBackend.nexora.inventory.repository.ProductRepository;
+import com.project.NexoraBackend.nexora.sales.entity.SaleTransaction;
+import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class DashboardServiceImpl implements DashboardService {
+
+	private final SaleTransactionRepository saleRepository;
+	private final ExpenseRepository expenseRepository;
+	private final ProductRepository productRepository;
+	private final SecurityContextHelper securityContextHelper;
+
+	@Override
+	@Transactional(readOnly = true)
+	public DashboardResponse getDashboard() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		List<SaleTransaction> sales = saleRepository.findAllByUser_Id(userId);
+		List<Expense> expenses = expenseRepository.findAllByUser_Id(userId);
+		List<Product> products = productRepository.findAllByUser_Id(userId);
+
+		BigDecimal totalRevenue = sum(sales, SaleTransaction::getRevenue);
+		BigDecimal totalExpenses = sum(expenses, Expense::getAmount);
+		BigDecimal totalProfit = sum(sales, SaleTransaction::getProfit);
+		BigDecimal inventoryValue = products.stream()
+				.map(Product::calculateInventoryValue)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+
+		return new DashboardResponse(
+				new Summary(totalRevenue, totalExpenses, totalProfit.subtract(totalExpenses), inventoryValue),
+				monthlySum(sales, SaleTransaction::getDate, SaleTransaction::getRevenue),
+				expenses.stream()
+						.collect(Collectors.groupingBy(
+								e -> e.getCategory().name(),
+								Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+						))
+						.entrySet().stream()
+						.map(e -> new CategorySlice(e.getKey(), e.getValue()))
+						.sorted(Comparator.comparing(CategorySlice::category))
+						.toList(),
+				monthlySum(sales, SaleTransaction::getDate, SaleTransaction::getProfit)
+		);
+	}
+
+	private <T> BigDecimal sum(List<T> items, java.util.function.Function<T, BigDecimal> value) {
+		return items.stream().map(value).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	private <T> List<ChartPoint> monthlySum(
+			List<T> items,
+			java.util.function.Function<T, java.time.LocalDate> dateFn,
+			java.util.function.Function<T, BigDecimal> valueFn
+	) {
+		Map<YearMonth, BigDecimal> grouped = items.stream().collect(Collectors.groupingBy(
+				item -> YearMonth.from(dateFn.apply(item)),
+				Collectors.reducing(BigDecimal.ZERO, valueFn, BigDecimal::add)
+		));
+		return grouped.entrySet().stream()
+				.sorted(Map.Entry.comparingByKey())
+				.map(e -> new ChartPoint(e.getKey().toString(), e.getValue()))
+				.toList();
+	}
+
+}
