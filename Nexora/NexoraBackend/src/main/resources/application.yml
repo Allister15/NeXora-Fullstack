@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Nexora}
     username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:REDACTED}
+    password: ${DB_PASSWORD:changeme}
   jpa:
     hibernate:
       ddl-auto: update
@@ -19,13 +19,13 @@ server:
 
 nexora:
   jwt:
-    secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bits-secret-key!!}
+    secret: ${JWT_SECRET:REPLACE_ME_WITH_A_REAL_256_BIT_SECRET_SET_IN_LOCAL_CONFIG!!}
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   openrouter:
-    api-key: ${OPENROUTER_API_KEY:REDACTED_OPENROUTER_KEY}
+    api-key: ${OPENROUTER_API_KEY:CHANGE_ME_SET_IN_LOCAL_CONFIG}
     base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api}
     model: ${OPENROUTER_MODEL:openai/gpt-oss-120b:free}
   leaderboard:
@@ -35,16 +35,16 @@ nexora:
     accounts:
       - email: NelsonAdmin@nexora.admin.com
         owner-name: Nelson
-        password: ${ADMIN_NELSON_PASSWORD:N3lson@Nexora2026}
+        password: ${ADMIN_NELSON_PASSWORD:changeme}
       - email: CharlesAdmin@nexora.admin.com
         owner-name: Charles
-        password: ${ADMIN_CHARLES_PASSWORD:Ch4rles@Nexora2026}
+        password: ${ADMIN_CHARLES_PASSWORD:changeme}
       - email: ArjayAdmin@nexora.admin.com
         owner-name: Arjay
-        password: ${ADMIN_ARJAY_PASSWORD:Arj4y@Nexora2026}
+        password: ${ADMIN_ARJAY_PASSWORD:changeme}
       - email: VincentAdmin@nexora.admin.com
         owner-name: Vincent
-        password: ${ADMIN_VINCENT_PASSWORD:V1ncent@Nexora2026}
+        password: ${ADMIN_VINCENT_PASSWORD:changeme}
 
 springdoc:
   api-docs:
