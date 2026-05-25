@@ -34,3 +34,6 @@ build/
 **/key_and_mode.txt
 .env
 .env.*
+
+### Local secrets (real values, never committed) ###
+application-local.yml

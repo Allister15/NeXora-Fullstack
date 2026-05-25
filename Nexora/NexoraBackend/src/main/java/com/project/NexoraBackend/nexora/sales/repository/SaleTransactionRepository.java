@@ -27,4 +27,15 @@ public interface SaleTransactionRepository extends JpaRepository<SaleTransaction
 			@Param("end") LocalDate end
 	);
 
+	@Query("""
+			select coalesce(sum(s.revenue), 0)
+			from SaleTransaction s
+			where s.user.id = :userId and s.date between :start and :end
+			""")
+	BigDecimal sumRevenueByUserBetween(
+			@Param("userId") UUID userId,
+			@Param("start") LocalDate start,
+			@Param("end") LocalDate end
+	);
+
 }
