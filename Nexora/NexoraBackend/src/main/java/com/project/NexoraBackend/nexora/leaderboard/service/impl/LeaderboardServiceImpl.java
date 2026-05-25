@@ -1,0 +1,89 @@
+package com.project.NexoraBackend.nexora.leaderboard.service.impl;
+
+import com.project.NexoraBackend.nexora.auth.entity.Role;
+import com.project.NexoraBackend.nexora.auth.entity.User;
+import com.project.NexoraBackend.nexora.auth.repository.UserRepository;
+import com.project.NexoraBackend.nexora.leaderboard.dto.LeaderboardEntryResponse;
+import com.project.NexoraBackend.nexora.leaderboard.entity.LeaderboardEntry;
+import com.project.NexoraBackend.nexora.leaderboard.repository.LeaderboardEntryRepository;
+import com.project.NexoraBackend.nexora.leaderboard.service.LeaderboardService;
+import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardScoringStrategy;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class LeaderboardServiceImpl implements LeaderboardService {
+
+	private final LeaderboardEntryRepository leaderboardEntryRepository;
+	private final UserRepository userRepository;
+	private final LeaderboardScoringStrategy scoringStrategy;
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<LeaderboardEntryResponse> getTop(int limit) {
+		return leaderboardEntryRepository.findAllByOrderByRankAsc().stream()
+				.limit(Math.max(1, limit))
+				.map(this::toDto)
+				.collect(Collectors.toList());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public LeaderboardEntryResponse getForUser(UUID userId) {
+		return leaderboardEntryRepository.findByUser_Id(userId)
+				.map(this::toDto)
+				.orElse(null);
+	}
+
+	@Override
+	@Transactional
+	public void rebuildLeaderboard() {
+		LocalDate today = LocalDate.now();
+		LocalDate periodStart = today.withDayOfMonth(1);
+		LocalDate periodEnd = today.withDayOfMonth(today.lengthOfMonth());
+
+		List<ScoredUser> ranked = userRepository.findAllByBannedFalseAndDeletedFalse().stream()
+				.filter(user -> user.getRole() == Role.USER)
+				.map(user -> new ScoredUser(user, scoringStrategy.calculateScore(user.getId(), periodStart, periodEnd)))
+				.sorted(Comparator.comparing(ScoredUser::score).reversed())
+				.toList();
+
+		int rank = 1;
+		for (ScoredUser scored : ranked) {
+			upsertEntry(scored.user(), scored.score(), rank++);
+		}
+	}
+
+	private void upsertEntry(User user, BigDecimal score, int rank) {
+		leaderboardEntryRepository.findByUser_Id(user.getId()).ifPresentOrElse(
+				entry -> {
+					entry.updateRanking(score, rank);
+					leaderboardEntryRepository.save(entry);
+				},
+				() -> leaderboardEntryRepository.save(new LeaderboardEntry(user, score, rank))
+		);
+	}
+
+	private LeaderboardEntryResponse toDto(LeaderboardEntry entry) {
+		return new LeaderboardEntryResponse(
+				entry.getId(),
+				entry.getUser().getId(),
+				entry.getScore(),
+				entry.getRank(),
+				entry.getUser().getEmail()
+		);
+	}
+
+	private record ScoredUser(User user, BigDecimal score) {
+	}
+
+}

@@ -1,0 +1,138 @@
+package com.project.NexoraBackend.nexora.auth.service.impl;
+
+import com.project.NexoraBackend.nexora.auth.dto.AuthResponse;
+import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
+import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
+import com.project.NexoraBackend.nexora.auth.dto.UserResponse;
+import com.project.NexoraBackend.nexora.auth.entity.RefreshToken;
+import com.project.NexoraBackend.nexora.auth.entity.User;
+import com.project.NexoraBackend.nexora.auth.exception.AccountBannedException;
+import com.project.NexoraBackend.nexora.auth.exception.AccountSuspendedException;
+import com.project.NexoraBackend.nexora.auth.exception.EmailAlreadyExistsException;
+import com.project.NexoraBackend.nexora.auth.mapper.UserMapper;
+import com.project.NexoraBackend.nexora.auth.repository.UserRepository;
+import com.project.NexoraBackend.nexora.auth.security.JwtService;
+import com.project.NexoraBackend.nexora.auth.security.JwtTokenType;
+import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
+import com.project.NexoraBackend.nexora.auth.service.AuthService;
+import com.project.NexoraBackend.nexora.auth.service.RefreshTokenService;
+import com.project.NexoraBackend.nexora.shared.exception.ResourceNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Locale;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+	private final UserRepository userRepository;
+	private final RefreshTokenService refreshTokenService;
+	private final UserMapper userMapper;
+	private final PasswordEncoder passwordEncoder;
+	private final JwtService jwtService;
+	private final AuthenticationManager authenticationManager;
+	private final SecurityContextHelper securityContextHelper;
+
+	@Override
+	@Transactional
+	public AuthResponse register(RegisterRequest request) {
+		String email = normalizeEmail(request.email());
+
+		if (userRepository.existsByEmail(email)) {
+			throw new EmailAlreadyExistsException(email);
+		}
+
+		User user = new User(
+				email,
+				passwordEncoder.encode(request.password()),
+				request.ownerName().trim(),
+				request.businessName().trim()
+		);
+
+		User savedUser = userRepository.save(user);
+		return buildAuthResponse(savedUser);
+	}
+
+	@Override
+	@Transactional
+	public AuthResponse login(LoginRequest request) {
+		String email = normalizeEmail(request.email());
+
+		authenticationManager.authenticate(
+				new UsernamePasswordAuthenticationToken(email, request.password())
+		);
+
+		User user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new ResourceNotFoundException("User", email));
+
+		ensureAccountUsable(user);
+
+		return buildAuthResponse(user);
+	}
+
+	@Override
+	@Transactional
+	public AuthResponse refresh(String refreshTokenValue) {
+		jwtService.validateToken(refreshTokenValue, JwtTokenType.REFRESH);
+		UUID tokenId = jwtService.extractTokenId(refreshTokenValue);
+
+		RefreshToken refreshToken = refreshTokenService.validateActive(tokenId);
+		User user = refreshToken.getUser();
+
+		ensureAccountUsable(user);
+
+		refreshTokenService.revoke(tokenId);
+		return buildAuthResponse(user);
+	}
+
+	@Override
+	@Transactional
+	public void logout(String refreshTokenValue) {
+		jwtService.validateToken(refreshTokenValue, JwtTokenType.REFRESH);
+		UUID tokenId = jwtService.extractTokenId(refreshTokenValue);
+		refreshTokenService.revoke(tokenId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public UserResponse getProfile() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
+		return userMapper.toResponse(user);
+	}
+
+	private void ensureAccountUsable(User user) {
+		if (user.isBanned()) {
+			throw new AccountBannedException();
+		}
+		if (user.isSuspended() || user.isDeleted()) {
+			throw new AccountSuspendedException();
+		}
+	}
+
+	private AuthResponse buildAuthResponse(User user) {
+		UUID refreshTokenId = UUID.randomUUID();
+		String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
+		String refreshToken = jwtService.generateRefreshToken(user.getId(), user.getEmail(), refreshTokenId);
+
+		refreshTokenService.issue(user, refreshTokenId);
+
+		return new AuthResponse(
+				accessToken,
+				refreshToken,
+				userMapper.toResponse(user)
+		);
+	}
+
+	private String normalizeEmail(String email) {
+		return email.trim().toLowerCase(Locale.ROOT);
+	}
+
+}
