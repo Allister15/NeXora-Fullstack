@@ -2,6 +2,7 @@ package com.project.NexoraBackend.nexora.auth.service;
 
 import com.project.NexoraBackend.nexora.auth.dto.AuthResponse;
 import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordRequest;
+import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordResponse;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
 import com.project.NexoraBackend.nexora.auth.dto.ResetPasswordRequest;
@@ -19,7 +20,7 @@ public interface AuthService {
 
 	UserResponse getProfile();
 
-	void forgotPassword(ForgotPasswordRequest request);
+	ForgotPasswordResponse forgotPassword(ForgotPasswordRequest request);
 
 	void resetPassword(ResetPasswordRequest request);
 
