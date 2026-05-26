@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-@EnableConfigurationProperties(OpenRouterProperties.class)
+@EnableConfigurationProperties({OpenRouterProperties.class, AIIdentityProperties.class})
 public class OpenRouterConfig {
 
 	@Bean
