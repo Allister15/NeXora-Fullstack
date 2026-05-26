@@ -11,6 +11,7 @@ import com.project.NexoraBackend.nexora.ai.provider.AIProvider;
 import com.project.NexoraBackend.nexora.ai.provider.AIProvider.ChatMessagePayload;
 import com.project.NexoraBackend.nexora.ai.repository.ChatMessageRepository;
 import com.project.NexoraBackend.nexora.ai.repository.ChatSessionRepository;
+import com.project.NexoraBackend.nexora.ai.service.AIIdentityService;
 import com.project.NexoraBackend.nexora.ai.service.AIService;
 import com.project.NexoraBackend.nexora.auth.entity.User;
 import com.project.NexoraBackend.nexora.auth.repository.UserRepository;
@@ -29,11 +30,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AIServiceImpl implements AIService {
 
-	private static final String SYSTEM_PROMPT =
-			"You are Nexora, a helpful AI business assistant for small business owners. "
-					+ "Give practical, concise advice on inventory, pricing, expenses, and cash flow.";
-
 	private final AIProvider aiProvider;
+	private final AIIdentityService aiIdentityService;
 	private final ChatSessionRepository chatSessionRepository;
 	private final ChatMessageRepository chatMessageRepository;
 	private final UserRepository userRepository;
@@ -98,7 +96,7 @@ public class AIServiceImpl implements AIService {
 
 	private List<ChatMessagePayload> buildProviderMessages(UUID sessionId) {
 		List<ChatMessagePayload> messages = new ArrayList<>();
-		messages.add(new ChatMessagePayload("system", SYSTEM_PROMPT));
+		messages.add(new ChatMessagePayload("system", aiIdentityService.buildSystemPrompt()));
 		chatMessageRepository.findAllBySession_IdOrderByTimestampAsc(sessionId).stream()
 				.map(msg -> new ChatMessagePayload(
 						msg.getSender() == ChatSender.USER ? "user" : "assistant",
