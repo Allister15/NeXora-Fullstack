@@ -45,4 +45,10 @@ public class RefreshTokenService {
 		refreshTokenRepository.save(refreshToken);
 	}
 
+	@Transactional
+	public void revokeAllForUser(UUID userId) {
+		refreshTokenRepository.findAllByUser_IdAndRevokedFalse(userId)
+				.forEach(RefreshToken::revoke);
+	}
+
 }

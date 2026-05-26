@@ -77,6 +77,10 @@ public class User extends BaseEntity {
 		this.deleted = true;
 	}
 
+	public void changePassword(String encodedPassword) {
+		this.password = encodedPassword;
+	}
+
 	public boolean isActive() {
 		return !suspended && !banned && !deleted;
 	}
