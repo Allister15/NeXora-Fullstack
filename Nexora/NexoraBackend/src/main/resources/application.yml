@@ -13,6 +13,15 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
 
 server:
   port: ${SERVER_PORT:8080}
@@ -26,6 +35,9 @@ nexora:
     password-reset:
       token-expiration-ms: ${PASSWORD_RESET_TOKEN_EXPIRATION_MS:900000}
       reset-url-base: ${PASSWORD_RESET_URL_BASE:http://localhost:5173/reset-password}
+  email:
+    provider: ${EMAIL_PROVIDER:log}
+    from: ${EMAIL_FROM:no-reply@nexora.local}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   openrouter:

@@ -2,6 +2,7 @@ package com.project.NexoraBackend.nexora.auth.controller;
 
 import com.project.NexoraBackend.nexora.auth.dto.AuthResponse;
 import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordRequest;
+import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordResponse;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RefreshTokenRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
@@ -54,9 +55,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/forgot-password")
-	public ApiResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-		authService.forgotPassword(request);
-		return ApiResponse.ok("If an account exists for that email, a reset link has been sent", null);
+	public ApiResponse<ForgotPasswordResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		ForgotPasswordResponse response = authService.forgotPassword(request);
+		return ApiResponse.ok(response.message(), response);
 	}
 
 	@PostMapping("/reset-password")

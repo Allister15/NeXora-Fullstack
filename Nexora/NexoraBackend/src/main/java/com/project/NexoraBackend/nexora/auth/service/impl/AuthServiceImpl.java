@@ -3,6 +3,7 @@ package com.project.NexoraBackend.nexora.auth.service.impl;
 import com.project.NexoraBackend.nexora.auth.config.PasswordResetProperties;
 import com.project.NexoraBackend.nexora.auth.dto.AuthResponse;
 import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordRequest;
+import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordResponse;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
 import com.project.NexoraBackend.nexora.auth.dto.ResetPasswordRequest;
@@ -118,17 +119,24 @@ public class AuthServiceImpl implements AuthService {
 
 	@Override
 	@Transactional
-	public void forgotPassword(ForgotPasswordRequest request) {
+	public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest request) {
 		String email = normalizeEmail(request.email());
 
-		// Anti-enumeration: only act if an active account exists, but always return normally.
-		userRepository.findByEmail(email)
+		return userRepository.findByEmail(email)
 				.filter(User::isActive)
-				.ifPresent(user -> {
+				.map(user -> {
 					String rawToken = passwordResetTokenService.issue(user);
 					String resetLink = passwordResetProperties.resetUrlBase() + "?token=" + rawToken;
 					emailService.sendPasswordResetEmail(user.getEmail(), resetLink);
-				});
+
+					// When email actually reaches the user (SMTP), don't echo the link in the response.
+					if (emailService.deliversToRecipient()) {
+						return new ForgotPasswordResponse("A reset link has been sent to your email", null);
+					}
+					return new ForgotPasswordResponse("Password reset link generated", resetLink);
+				})
+				.orElseGet(() -> new ForgotPasswordResponse(
+						"If an account exists for that email, a reset link has been sent", null));
 	}
 
 	@Override

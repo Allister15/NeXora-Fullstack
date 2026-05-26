@@ -36,7 +36,9 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
@@ -225,18 +227,36 @@ class AuthServiceTest {
 		when(passwordResetTokenService.issue(user)).thenReturn("raw-token-123");
 		when(passwordResetProperties.resetUrlBase()).thenReturn("http://localhost:5173/reset-password");
 
-		authService.forgotPassword(new ForgotPasswordRequest("Owner@Example.com"));
+		var response = authService.forgotPassword(new ForgotPasswordRequest("Owner@Example.com"));
 
+		assertNotNull(response.resetLink());
+		assertTrue(response.resetLink().contains("raw-token-123"));
 		verify(passwordResetTokenService).issue(user);
 		verify(emailService).sendPasswordResetEmail(eq("owner@example.com"), contains("raw-token-123"));
 	}
 
 	@Test
-	void forgotPassword_silentlyDoesNothing_whenEmailUnknown() {
+	void forgotPassword_hidesLink_whenEmailDeliversToRecipient() {
+		User user = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+		when(passwordResetTokenService.issue(user)).thenReturn("raw-token-123");
+		when(passwordResetProperties.resetUrlBase()).thenReturn("http://localhost:5173/reset-password");
+		when(emailService.deliversToRecipient()).thenReturn(true);
+
+		var response = authService.forgotPassword(new ForgotPasswordRequest("owner@example.com"));
+
+		assertNull(response.resetLink());
+		verify(emailService).sendPasswordResetEmail(eq("owner@example.com"), contains("raw-token-123"));
+	}
+
+	@Test
+	void forgotPassword_returnsNoLink_whenEmailUnknown() {
 		when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
 
-		authService.forgotPassword(new ForgotPasswordRequest("ghost@example.com"));
+		var response = authService.forgotPassword(new ForgotPasswordRequest("ghost@example.com"));
 
+		assertNull(response.resetLink());
 		verify(passwordResetTokenService, never()).issue(any());
 		verify(emailService, never()).sendPasswordResetEmail(any(), any());
 	}
