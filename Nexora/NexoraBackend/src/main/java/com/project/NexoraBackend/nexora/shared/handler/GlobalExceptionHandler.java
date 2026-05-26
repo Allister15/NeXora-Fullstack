@@ -84,7 +84,8 @@ public class GlobalExceptionHandler {
 					HttpStatus.UNAUTHORIZED;
 			case "AI_UNAVAILABLE" -> HttpStatus.SERVICE_UNAVAILABLE;
 			case "FORBIDDEN" -> HttpStatus.FORBIDDEN;
-			case "VALIDATION_ERROR", "BUSINESS_RULE_VIOLATION", "INSUFFICIENT_STOCK" -> HttpStatus.BAD_REQUEST;
+			case "VALIDATION_ERROR", "BUSINESS_RULE_VIOLATION", "INSUFFICIENT_STOCK", "INVALID_RESET_TOKEN" ->
+					HttpStatus.BAD_REQUEST;
 			default -> HttpStatus.BAD_REQUEST;
 		};
 	}

@@ -1,8 +1,11 @@
 package com.project.NexoraBackend.nexora.auth.service.impl;
 
+import com.project.NexoraBackend.nexora.auth.config.PasswordResetProperties;
 import com.project.NexoraBackend.nexora.auth.dto.AuthResponse;
+import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordRequest;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
+import com.project.NexoraBackend.nexora.auth.dto.ResetPasswordRequest;
 import com.project.NexoraBackend.nexora.auth.dto.UserResponse;
 import com.project.NexoraBackend.nexora.auth.entity.RefreshToken;
 import com.project.NexoraBackend.nexora.auth.entity.User;
@@ -15,7 +18,9 @@ import com.project.NexoraBackend.nexora.auth.security.JwtService;
 import com.project.NexoraBackend.nexora.auth.security.JwtTokenType;
 import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
 import com.project.NexoraBackend.nexora.auth.service.AuthService;
+import com.project.NexoraBackend.nexora.auth.service.PasswordResetTokenService;
 import com.project.NexoraBackend.nexora.auth.service.RefreshTokenService;
+import com.project.NexoraBackend.nexora.email.service.EmailService;
 import com.project.NexoraBackend.nexora.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,6 +38,9 @@ public class AuthServiceImpl implements AuthService {
 
 	private final UserRepository userRepository;
 	private final RefreshTokenService refreshTokenService;
+	private final PasswordResetTokenService passwordResetTokenService;
+	private final PasswordResetProperties passwordResetProperties;
+	private final EmailService emailService;
 	private final UserMapper userMapper;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
@@ -106,6 +114,30 @@ public class AuthServiceImpl implements AuthService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
 		return userMapper.toResponse(user);
+	}
+
+	@Override
+	@Transactional
+	public void forgotPassword(ForgotPasswordRequest request) {
+		String email = normalizeEmail(request.email());
+
+		// Anti-enumeration: only act if an active account exists, but always return normally.
+		userRepository.findByEmail(email)
+				.filter(User::isActive)
+				.ifPresent(user -> {
+					String rawToken = passwordResetTokenService.issue(user);
+					String resetLink = passwordResetProperties.resetUrlBase() + "?token=" + rawToken;
+					emailService.sendPasswordResetEmail(user.getEmail(), resetLink);
+				});
+	}
+
+	@Override
+	@Transactional
+	public void resetPassword(ResetPasswordRequest request) {
+		User user = passwordResetTokenService.consume(request.token());
+		user.changePassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
+		refreshTokenService.revokeAllForUser(user.getId());
 	}
 
 	private void ensureAccountUsable(User user) {

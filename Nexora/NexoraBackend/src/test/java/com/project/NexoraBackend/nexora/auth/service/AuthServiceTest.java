@@ -1,7 +1,10 @@
 package com.project.NexoraBackend.nexora.auth.service;
 
+import com.project.NexoraBackend.nexora.auth.config.PasswordResetProperties;
+import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordRequest;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
+import com.project.NexoraBackend.nexora.auth.dto.ResetPasswordRequest;
 import com.project.NexoraBackend.nexora.auth.dto.UserResponse;
 import com.project.NexoraBackend.nexora.auth.entity.RefreshToken;
 import com.project.NexoraBackend.nexora.auth.entity.Role;
@@ -9,13 +12,16 @@ import com.project.NexoraBackend.nexora.auth.entity.User;
 import com.project.NexoraBackend.nexora.auth.exception.AccountBannedException;
 import com.project.NexoraBackend.nexora.auth.exception.AccountSuspendedException;
 import com.project.NexoraBackend.nexora.auth.exception.EmailAlreadyExistsException;
+import com.project.NexoraBackend.nexora.auth.exception.InvalidPasswordResetTokenException;
 import com.project.NexoraBackend.nexora.auth.mapper.UserMapper;
 import com.project.NexoraBackend.nexora.auth.repository.UserRepository;
 import com.project.NexoraBackend.nexora.auth.security.JwtService;
 import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
 import com.project.NexoraBackend.nexora.auth.security.JwtTokenType;
 import com.project.NexoraBackend.nexora.auth.service.impl.AuthServiceImpl;
+import com.project.NexoraBackend.nexora.auth.service.PasswordResetTokenService;
 import com.project.NexoraBackend.nexora.auth.service.RefreshTokenService;
+import com.project.NexoraBackend.nexora.email.service.EmailService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -46,6 +53,15 @@ class AuthServiceTest {
 
 	@Mock
 	private RefreshTokenService refreshTokenService;
+
+	@Mock
+	private PasswordResetTokenService passwordResetTokenService;
+
+	@Mock
+	private PasswordResetProperties passwordResetProperties;
+
+	@Mock
+	private EmailService emailService;
 
 	@Mock
 	private UserMapper userMapper;
@@ -199,6 +215,58 @@ class AuthServiceTest {
 
 		assertThrows(AccountBannedException.class, () -> authService.login(request));
 		verify(refreshTokenService, never()).issue(any(), any());
+	}
+
+	@Test
+	void forgotPassword_issuesTokenAndEmailsLink_whenAccountActive() {
+		User user = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+		when(passwordResetTokenService.issue(user)).thenReturn("raw-token-123");
+		when(passwordResetProperties.resetUrlBase()).thenReturn("http://localhost:5173/reset-password");
+
+		authService.forgotPassword(new ForgotPasswordRequest("Owner@Example.com"));
+
+		verify(passwordResetTokenService).issue(user);
+		verify(emailService).sendPasswordResetEmail(eq("owner@example.com"), contains("raw-token-123"));
+	}
+
+	@Test
+	void forgotPassword_silentlyDoesNothing_whenEmailUnknown() {
+		when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+
+		authService.forgotPassword(new ForgotPasswordRequest("ghost@example.com"));
+
+		verify(passwordResetTokenService, never()).issue(any());
+		verify(emailService, never()).sendPasswordResetEmail(any(), any());
+	}
+
+	@Test
+	void resetPassword_updatesPasswordAndRevokesSessions() {
+		User user = new User("owner@example.com", "old-encoded", "Chris Nelson", "Nexora Shop");
+
+		when(passwordResetTokenService.consume("raw-token")).thenReturn(user);
+		when(passwordEncoder.encode("NewPass123")).thenReturn("new-encoded");
+		when(userRepository.save(user)).thenReturn(user);
+
+		authService.resetPassword(new ResetPasswordRequest("raw-token", "NewPass123"));
+
+		assertEquals("new-encoded", user.getPassword());
+		verify(userRepository).save(user);
+		verify(refreshTokenService).revokeAllForUser(user.getId());
+	}
+
+	@Test
+	void resetPassword_throwsAndSavesNothing_whenTokenInvalid() {
+		when(passwordResetTokenService.consume("bad-token"))
+				.thenThrow(new InvalidPasswordResetTokenException());
+
+		assertThrows(
+				InvalidPasswordResetTokenException.class,
+				() -> authService.resetPassword(new ResetPasswordRequest("bad-token", "NewPass123"))
+		);
+		verify(userRepository, never()).save(any());
+		verify(refreshTokenService, never()).revokeAllForUser(any());
 	}
 
 }

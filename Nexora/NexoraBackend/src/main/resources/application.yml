@@ -22,6 +22,10 @@ nexora:
     secret: ${JWT_SECRET:REPLACE_THIS_WITH_A_REAL_SECRET_FIND_THE_LOCAL_CONFIG_I_CHALLENGE_YOU!!}
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
+  auth:
+    password-reset:
+      token-expiration-ms: ${PASSWORD_RESET_TOKEN_EXPIRATION_MS:900000}
+      reset-url-base: ${PASSWORD_RESET_URL_BASE:http://localhost:5173/reset-password}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   openrouter:
