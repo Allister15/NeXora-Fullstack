@@ -34,6 +34,7 @@ class AIServiceTest {
 
 	@Mock private AIProvider aiProvider;
 	@Mock private AIIdentityService aiIdentityService;
+	@Mock private BusinessContextService businessContextService;
 	@Mock private ChatSessionRepository chatSessionRepository;
 	@Mock private ChatMessageRepository chatMessageRepository;
 	@Mock private UserRepository userRepository;

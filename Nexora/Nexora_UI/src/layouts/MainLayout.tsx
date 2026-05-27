@@ -57,6 +57,11 @@ export default function MainLayout({
       "user"
     )
 
+    localStorage.removeItem(
+      "aiSessionId"
+    )
+
+
     navigate("/login")
   }
 

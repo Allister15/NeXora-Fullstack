@@ -1,5 +1,5 @@
 const BASE_URL =
-  "https://pools-equal-input-associate.trycloudflare.com/api/v1"
+  "http://localhost:8080/api/v1"
 
 export async function getDashboard() {
 

@@ -13,6 +13,7 @@ import com.project.NexoraBackend.nexora.ai.repository.ChatMessageRepository;
 import com.project.NexoraBackend.nexora.ai.repository.ChatSessionRepository;
 import com.project.NexoraBackend.nexora.ai.service.AIIdentityService;
 import com.project.NexoraBackend.nexora.ai.service.AIService;
+import com.project.NexoraBackend.nexora.ai.service.BusinessContextService;
 import com.project.NexoraBackend.nexora.auth.entity.User;
 import com.project.NexoraBackend.nexora.auth.repository.UserRepository;
 import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
@@ -32,6 +33,7 @@ public class AIServiceImpl implements AIService {
 
 	private final AIProvider aiProvider;
 	private final AIIdentityService aiIdentityService;
+	private final BusinessContextService businessContextService;
 	private final ChatSessionRepository chatSessionRepository;
 	private final ChatMessageRepository chatMessageRepository;
 	private final UserRepository userRepository;
@@ -97,6 +99,10 @@ public class AIServiceImpl implements AIService {
 	private List<ChatMessagePayload> buildProviderMessages(UUID sessionId) {
 		List<ChatMessagePayload> messages = new ArrayList<>();
 		messages.add(new ChatMessagePayload("system", aiIdentityService.buildSystemPrompt()));
+		String businessContext = businessContextService.buildBusinessContext();
+		if (businessContext != null && !businessContext.isBlank()) {
+			messages.add(new ChatMessagePayload("system", businessContext));
+		}
 		chatMessageRepository.findAllBySession_IdOrderByTimestampAsc(sessionId).stream()
 				.map(msg -> new ChatMessagePayload(
 						msg.getSender() == ChatSender.USER ? "user" : "assistant",
