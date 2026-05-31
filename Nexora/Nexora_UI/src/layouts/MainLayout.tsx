@@ -441,7 +441,7 @@ export default function MainLayout({
               <div>
 
                 {notifications.map(
-                  (notification, index) => (
+                  (notification) => (
 
                     <div
                       key={notification.id}

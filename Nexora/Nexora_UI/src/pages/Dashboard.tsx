@@ -53,14 +53,43 @@ export default function Dashboard() {
     }
   }
 
+  async function fetchPeriods() {
+
+    try {
+
+      const result =
+        await getPeriodSummary()
+
+      setPeriods(result.data)
+
+    } catch (err: any) {
+
+      toast.error(
+        err.message ||
+        "Failed to fetch period summary"
+      )
+    }
+  }
+
   useEffect(() => {
 
     fetchDashboard()
+
+    fetchPeriods()
 
   }, [])
 
   const summary =
     dashboard?.summary
+
+  const periodCards =
+    periods
+      ? [
+          periods.today,
+          periods.thisWeek,
+          periods.thisMonth,
+        ]
+      : []
 
   return (
 
