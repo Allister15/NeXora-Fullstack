@@ -48,8 +48,8 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 	@Transactional
 	public void rebuildLeaderboard() {
 		LocalDate today = LocalDate.now();
-		LocalDate periodStart = today.withDayOfMonth(1);
-		LocalDate periodEnd = today.withDayOfMonth(today.lengthOfMonth());
+		LocalDate periodStart = scoringStrategy.periodStart(today);
+		LocalDate periodEnd = scoringStrategy.periodEnd(today);
 
 		List<ScoredUser> ranked = userRepository.findAllByBannedFalseAndDeletedFalse().stream()
 				.filter(user -> user.getRole() == Role.USER)
