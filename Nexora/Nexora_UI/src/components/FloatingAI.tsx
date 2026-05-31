@@ -16,6 +16,9 @@ import {
   getAIHistory,
 } from "../services/aiService"
 
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+
 type Message = {
   id: string
   sender: string
@@ -125,12 +128,51 @@ export default function FloatingAI() {
 
     try {
 
-      const result =
-        await sendAIMessage({
-          prompt: currentInput,
-          sessionId:
-            sessionId || null,
-        })
+      let result
+
+      try {
+
+        result =
+          await sendAIMessage({
+            prompt: currentInput,
+            sessionId:
+              sessionId || null,
+          })
+
+      } catch (sendErr: any) {
+
+        if (
+          sendErr.message?.includes(
+            "ChatSession not found"
+          )
+        ) {
+
+          localStorage.removeItem(
+            "aiSessionId"
+          )
+
+          setSessionId(null)
+
+          result =
+            await sendAIMessage({
+              prompt: currentInput,
+              sessionId: null,
+            })
+
+          setSessionId(
+            result.data.sessionId
+          )
+
+          localStorage.setItem(
+            "aiSessionId",
+            result.data.sessionId
+          )
+
+        } else {
+
+          throw sendErr
+        }
+      }
 
       if (
         result.data.sessionId &&
@@ -234,7 +276,59 @@ export default function FloatingAI() {
                 `}
               >
 
-                {msg.message}
+                {msg.sender === "USER" ? (
+
+                  msg.message
+
+                ) : (
+
+                  <div className="flex flex-col gap-2 leading-relaxed [&_a]:text-cyan-400 [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs">
+
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        strong: ({ children }) => (
+                          <strong className="font-semibold text-white">
+                            {children}
+                          </strong>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="list-disc pl-5 flex flex-col gap-1">
+                            {children}
+                          </ul>
+                        ),
+                        ol: ({ children }) => (
+                          <ol className="list-decimal pl-5 flex flex-col gap-1">
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children }) => (
+                          <li className="marker:text-cyan-400">
+                            {children}
+                          </li>
+                        ),
+                        h1: ({ children }) => (
+                          <h1 className="text-base font-semibold text-white">
+                            {children}
+                          </h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="text-sm font-semibold text-white">
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="text-sm font-semibold text-white">
+                            {children}
+                          </h3>
+                        ),
+                      }}
+                    >
+                      {msg.message}
+                    </ReactMarkdown>
+
+                  </div>
+                )}
 
               </div>
             ))}

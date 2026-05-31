@@ -4,24 +4,24 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f9a5d294-a2ec-4717-8eb2-cc161262a3b2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/claudeCodeTabState.xml" beforeDir="false" />
+    <list default="true" id="c5cba410-8174-4ba0-822d-c08d4242c572" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/jarRepositories.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/oop_termproject.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/controller/AuthController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/AuthService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/email/service/EmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/email/service/EmailService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/email/service/impl/LoggingEmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/email/service/impl/LoggingEmailService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/auth/service/AuthServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/auth/service/AuthServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/impl/AIServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/impl/AIServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/margin/dto/MarginCalculateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/margin/dto/MarginCalculateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/ai/service/AIServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/ai/service/AIServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/aiService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/aiService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/authService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/authService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/dashboardService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/dashboardService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/expenseService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/expenseService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/notificationService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/notificationService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/productService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/productService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/salesService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/salesService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TEAM_CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/TEAM_CHANGELOG.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,15 +30,10 @@
   </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
-      <entry key="_C:/Users/Chris Nelson/oop_termproject" value="3EDjjJrCfPK6ymDz5LPjhS49GbX" />
+      <entry key="_C:/Users/Chris Nelson/oop_termproject" value="3EJTXWbVWJUPVXYxmAoHRLzmgsl" />
     </persistenceIdMap>
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_BRANCH_BY_REPOSITORY">
-      <map>
-        <entry key="$PROJECT_DIR$" value="added-new-feature" />
-      </map>
-    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -53,8 +48,12 @@
     &quot;accountId&quot;: &quot;ee783be7-7609-451a-809c-344b888c6dca&quot;
   }
 }</component>
-  <component name="MavenRunner">
-    <option name="delegateBuildToMaven" value="true" />
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -64,34 +63,34 @@
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 7
 }</component>
-  <component name="ProjectId" id="3EDjjJrCfPK6ymDz5LPjhS49GbX" />
+  <component name="ProjectId" id="3EJTXWbVWJUPVXYxmAoHRLzmgsl" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;password-feature&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Chris Nelson/oop_termproject&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settings.project.maven.runner&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\Chris Nelson\\oop_termproject\\Nexora\\Nexora_UI\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
   <component name="RunManager">
     <configuration name="NexoraApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="NexoraBackend" />
+      <module name="nexora-backend" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.project.NexoraBackend.nexora.NexoraApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -100,35 +99,22 @@
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="f9a5d294-a2ec-4717-8eb2-cc161262a3b2" name="Changes" comment="" />
-      <created>1779720190600</created>
+      <changelist id="c5cba410-8174-4ba0-822d-c08d4242c572" name="Changes" comment="" />
+      <created>1779895736606</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1779720190600</updated>
-      <workItem from="1779720199615" duration="1311000" />
-      <workItem from="1779777481851" duration="3795000" />
-      <workItem from="1779790277422" duration="1340000" />
-      <workItem from="1779791660566" duration="4353000" />
+      <updated>1779895736606</updated>
+      <workItem from="1779895738415" duration="46000" />
+      <workItem from="1779897314886" duration="3507000" />
+      <workItem from="1779900873232" duration="3000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
   <component name="github-copilot-workspace">
     <instructionFileLocations>
-      <option value=".github/instructions" />
       <option value=".github/instructions" />
     </instructionFileLocations>
     <promptFileLocations>

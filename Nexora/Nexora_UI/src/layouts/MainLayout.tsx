@@ -69,6 +69,12 @@ export default function MainLayout({
     )
 
     navigate("/")
+    localStorage.removeItem(
+      "aiSessionId"
+    )
+
+
+    navigate("/login")
   }
 
   const user = JSON.parse(
