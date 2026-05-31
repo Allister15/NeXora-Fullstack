@@ -54,13 +54,11 @@ export default function PublicLayout({
           className="flex items-center gap-3"
         >
 
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1e3a8a] to-cyan-500 flex items-center justify-center shadow-lg">
-
-            <span className="text-white text-2xl font-bold">
-              N
-            </span>
-
-          </div>
+          <img
+            src="/nexora-logo.png"
+            alt="Nexora"
+            className="w-12 h-12 object-contain drop-shadow-[0_0_15px_rgba(6,182,212,0.4)] logo-on-dark"
+          />
 
           <h1 className="text-3xl font-bold">
             Nexora

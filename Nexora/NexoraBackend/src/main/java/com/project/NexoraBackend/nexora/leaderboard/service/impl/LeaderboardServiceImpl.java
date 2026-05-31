@@ -79,8 +79,22 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 				entry.getUser().getId(),
 				entry.getScore(),
 				entry.getRank(),
-				entry.getUser().getEmail()
+				resolveDisplayName(entry.getUser())
 		);
+	}
+
+	/**
+	 * Prefer the business name on the leaderboard, falling back to the owner's
+	 * name and finally the email so an entry always has a readable label.
+	 */
+	private String resolveDisplayName(User user) {
+		if (user.getBusinessName() != null && !user.getBusinessName().isBlank()) {
+			return user.getBusinessName();
+		}
+		if (user.getOwnerName() != null && !user.getOwnerName().isBlank()) {
+			return user.getOwnerName();
+		}
+		return user.getEmail();
 	}
 
 	private record ScoredUser(User user, BigDecimal score) {

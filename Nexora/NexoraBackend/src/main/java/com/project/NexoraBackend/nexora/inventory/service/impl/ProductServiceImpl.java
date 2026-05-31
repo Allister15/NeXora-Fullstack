@@ -7,10 +7,12 @@ import com.project.NexoraBackend.nexora.inventory.dto.ProductRequest;
 import com.project.NexoraBackend.nexora.inventory.dto.ProductResponse;
 import com.project.NexoraBackend.nexora.inventory.entity.Product;
 import com.project.NexoraBackend.nexora.inventory.exception.DuplicateSkuException;
+import com.project.NexoraBackend.nexora.inventory.exception.ProductInUseException;
 import com.project.NexoraBackend.nexora.inventory.exception.ProductNotFoundException;
 import com.project.NexoraBackend.nexora.inventory.mapper.ProductMapper;
 import com.project.NexoraBackend.nexora.inventory.repository.ProductRepository;
 import com.project.NexoraBackend.nexora.inventory.service.ProductService;
+import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
 import com.project.NexoraBackend.nexora.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,7 @@ public class ProductServiceImpl implements ProductService {
 	private final UserRepository userRepository;
 	private final ProductMapper productMapper;
 	private final SecurityContextHelper securityContextHelper;
+	private final SaleTransactionRepository saleTransactionRepository;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -109,6 +112,11 @@ public class ProductServiceImpl implements ProductService {
 	@Transactional
 	public void deleteProduct(UUID productId) {
 		Product product = findOwnedProduct(productId);
+
+		if (saleTransactionRepository.existsByProduct_Id(productId)) {
+			throw new ProductInUseException(productId);
+		}
+
 		productRepository.delete(product);
 	}
 

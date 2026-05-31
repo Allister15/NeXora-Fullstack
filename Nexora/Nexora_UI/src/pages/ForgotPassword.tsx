@@ -94,15 +94,13 @@ export default function ForgotPassword() {
       {/* Title */}
       <div className="text-center mb-8">
 
-        <div className="w-20 h-20 rounded-full bg-cyan-500 mx-auto mb-4 flex items-center justify-center shadow-[0_0_35px_rgba(6,182,212,0.5)]">
+        <img
+          src="/nexora-logo.png"
+          alt="Nexora"
+          className="w-20 h-20 object-contain mx-auto mb-4 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)]"
+        />
 
-          <span className="text-3xl font-bold">
-            N
-          </span>
-
-        </div>
-
-        <h1 className="text-4xl font-bold mb-2">
+        <h1 className="text-4xl font-bold mb-2 text-white">
 
           Forgot Password
 

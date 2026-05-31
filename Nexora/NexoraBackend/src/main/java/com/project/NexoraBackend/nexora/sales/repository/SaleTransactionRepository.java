@@ -16,6 +16,8 @@ public interface SaleTransactionRepository extends JpaRepository<SaleTransaction
 
 	List<SaleTransaction> findAllByUser_IdOrderByDateDesc(UUID userId);
 
+	boolean existsByProduct_Id(UUID productId);
+
 	@Query("""
 			select coalesce(sum(s.profit), 0)
 			from SaleTransaction s

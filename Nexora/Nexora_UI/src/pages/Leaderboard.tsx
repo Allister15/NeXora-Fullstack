@@ -100,17 +100,17 @@ export default function Leaderboard() {
         {/* Header */}
         <div className="mb-5">
 
-          <div className="bg-[#081028]/70 backdrop-blur-xl border border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#081028]/70 backdrop-blur-xl border border-black/10 dark:border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
 
             <div>
 
-              <h1 className="text-3xl font-bold text-white">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
 
                 Leaderboard
 
               </h1>
 
-              <p className="text-slate-400 text-sm mt-1">
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
 
                 Ranked by daily net profit
 
@@ -142,13 +142,13 @@ export default function Leaderboard() {
 
                 <div>
 
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">
 
                     Your Ranking
 
                   </h2>
 
-                  <p className="text-slate-400">
+                  <p className="text-slate-500 dark:text-slate-400">
 
                     {myRank.displayName}
 
@@ -158,13 +158,13 @@ export default function Leaderboard() {
 
                 <div className="text-right">
 
-                  <h2 className="text-3xl font-bold text-cyan-400">
+                  <h2 className="text-3xl font-bold text-cyan-600 dark:text-cyan-400">
 
                     #{myRank.rank}
 
                   </h2>
 
-                  <p className="text-slate-400">
+                  <p className="text-slate-500 dark:text-slate-400">
 
                     ₱{myRank.score.toLocaleString()} net profit today
 
@@ -194,11 +194,11 @@ export default function Leaderboard() {
                   🥈
                 </div>
 
-                <h3 className="font-bold text-white">
+                <h3 className="font-bold text-slate-900 dark:text-white">
                   {second?.displayName}
                 </h3>
 
-                <p className="text-slate-400 text-sm">
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
                   ₱{second?.score.toLocaleString()}
                 </p>
 
@@ -211,15 +211,15 @@ export default function Leaderboard() {
                   👑
                 </div>
 
-                <h3 className="font-bold text-xl text-white">
+                <h3 className="font-bold text-xl text-slate-900 dark:text-white">
                   {first?.displayName}
                 </h3>
 
-                <p className="text-yellow-400 font-semibold">
+                <p className="text-yellow-600 dark:text-yellow-400 font-semibold">
                   #{first?.rank}
                 </p>
 
-                <p className="text-slate-300 mt-1">
+                <p className="text-slate-600 dark:text-slate-300 mt-1">
                   ₱{first?.score.toLocaleString()}
                 </p>
 
@@ -232,11 +232,11 @@ export default function Leaderboard() {
                   🥉
                 </div>
 
-                <h3 className="font-bold text-white">
+                <h3 className="font-bold text-slate-900 dark:text-white">
                   {third?.displayName}
                 </h3>
 
-                <p className="text-slate-400 text-sm">
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
                   ₱{third?.score.toLocaleString()}
                 </p>
 
@@ -252,7 +252,7 @@ export default function Leaderboard() {
         {/* Loading */}
         {loading && (
 
-          <div className="text-center text-slate-400 py-10">
+          <div className="text-center text-slate-500 dark:text-slate-400 py-10">
 
             Loading leaderboard...
 
@@ -264,7 +264,7 @@ export default function Leaderboard() {
         {!loading &&
           leaders.length === 0 && (
 
-            <div className="text-center text-slate-400 py-10">
+            <div className="text-center text-slate-500 dark:text-slate-400 py-10">
 
               No leaderboard data yet
 
@@ -293,7 +293,7 @@ export default function Leaderboard() {
 
                   ${isMe
                       ? "bg-cyan-500/10 border border-cyan-500/30 shadow-[0_0_25px_rgba(6,182,212,0.2)]"
-                      : "bg-[#081028]/70 border border-cyan-500/10 hover:bg-white/5"
+                      : "bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 hover:bg-black/5 dark:hover:bg-white/5"
                     }
                 `}
                 >
@@ -306,14 +306,14 @@ export default function Leaderboard() {
                       {user.rank === 1 ? (
 
                         <Crown
-                          className="text-yellow-400"
+                          className="text-yellow-600 dark:text-yellow-400"
                           size={22}
                         />
 
                       ) : (
 
                         <Medal
-                          className="text-cyan-400"
+                          className="text-cyan-600 dark:text-cyan-400"
                           size={22}
                         />
 
@@ -324,7 +324,7 @@ export default function Leaderboard() {
                     {/* User */}
                     <div>
 
-                      <h2 className="text-lg font-semibold text-white">
+                      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
 
                         {user.displayName}
 
@@ -332,7 +332,7 @@ export default function Leaderboard() {
 
                       </h2>
 
-                      <p className="text-slate-400 text-sm">
+                      <p className="text-slate-500 dark:text-slate-400 text-sm">
 
                         Rank #{user.rank}
 
@@ -345,13 +345,13 @@ export default function Leaderboard() {
                   {/* Score */}
                   <div className="text-right">
 
-                    <h2 className="text-2xl font-bold text-cyan-400">
+                    <h2 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
 
                       ₱{user.score.toLocaleString()}
 
                     </h2>
 
-                    <p className="text-slate-400 text-sm">
+                    <p className="text-slate-500 dark:text-slate-400 text-sm">
 
                       net profit today
 

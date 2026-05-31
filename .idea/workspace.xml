@@ -5,18 +5,31 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0e4537fe-d6f4-4b6a-b621-009cba8736bb" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/controller/DashboardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/controller/DashboardController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/dto/PeriodSummaryResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/dto/PeriodSummaryResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/service/DashboardService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/service/DashboardService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/service/impl/DashboardServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/dashboard/service/impl/DashboardServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/inventory/service/impl/ProductServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/inventory/service/impl/ProductServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/leaderboard/service/impl/LeaderboardServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/leaderboard/service/impl/LeaderboardServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/sales/repository/SaleTransactionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/sales/repository/SaleTransactionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/shared/handler/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/shared/handler/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/inventory/service/ProductServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/inventory/service/ProductServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/RegisterModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/RegisterModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/RevenueChart.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/RevenueChart.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/config/api.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/config/api.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/index.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/PublicLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/PublicLayout.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Dashboard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Dashboard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Expenses.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Expenses.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/ForgotPassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Home.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Home.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Inventory.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Inventory.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Leaderboard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Leaderboard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Transactions.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Transactions.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/authService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/authService.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/dashboardService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/dashboardService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/productService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/services/productService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TEAM_CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/TEAM_CHANGELOG.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -109,7 +122,7 @@
       <option name="presentableId" value="Default" />
       <updated>1780142123862</updated>
       <workItem from="1780142126823" duration="3157000" />
-      <workItem from="1780212329631" duration="11636000" />
+      <workItem from="1780212329631" duration="21190000" />
     </task>
     <servers />
   </component>

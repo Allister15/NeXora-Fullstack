@@ -10,6 +10,7 @@ import {
   createProduct,
   deleteProduct,
   updateProduct,
+  restockProduct,
 } from "../services/productService"
 
 import {
@@ -18,6 +19,7 @@ import {
   Trash2,
   Search,
   Plus,
+  PackagePlus,
 } from "lucide-react"
 
 export default function Inventory() {
@@ -44,6 +46,12 @@ export default function Inventory() {
     useState("")
 
   const [search, setSearch] =
+    useState("")
+
+  const [restockId, setRestockId] =
+    useState<string | null>(null)
+
+  const [restockQty, setRestockQty] =
     useState("")
 
   async function fetchProducts() {
@@ -230,6 +238,68 @@ export default function Inventory() {
     setOpen(true)
   }
 
+  function openRestock(
+    product: any
+  ) {
+
+    setRestockId(product.id)
+
+    setRestockQty("")
+  }
+
+  async function handleRestock() {
+
+    if (!restockId) return
+
+    const quantity = Number(restockQty)
+
+    if (
+      restockQty === "" ||
+      !Number.isInteger(quantity) ||
+      quantity < 1
+    ) {
+
+      toast.error(
+        "Restock quantity must be a whole number of at least 1"
+      )
+
+      return
+    }
+
+    try {
+
+      const result =
+        await restockProduct(
+          restockId,
+          quantity
+        )
+
+      const updatedProducts =
+        products.map(
+          (product: any) =>
+
+            product.id === restockId
+              ? result.data
+              : product
+        )
+
+      setProducts(updatedProducts)
+
+      toast.success("Stock increased!")
+
+      setRestockId(null)
+
+      setRestockQty("")
+
+    } catch (err: any) {
+
+      toast.error(
+        err.message ||
+        "Failed to restock product"
+      )
+    }
+  }
+
   return (
 
     <MainLayout>
@@ -239,17 +309,17 @@ export default function Inventory() {
         {/* Header */}
         <div className="mb-5">
 
-          <div className="bg-[#081028]/70 backdrop-blur-xl border border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#081028]/70 backdrop-blur-xl border border-black/10 dark:border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
 
             <div>
 
-              <h1 className="text-3xl font-bold text-white">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
 
                 Inventory
 
               </h1>
 
-              <p className="text-slate-400 text-sm mt-1">
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
 
                 Manage your products
 
@@ -261,7 +331,7 @@ export default function Inventory() {
 
               <Package
                 size={22}
-                className="text-white"
+                className="text-slate-900 dark:text-white"
               />
 
             </div>
@@ -290,7 +360,7 @@ export default function Inventory() {
                   e.target.value
                 )
               }
-              className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl pl-11 pr-4 py-3 text-sm outline-none text-white placeholder:text-slate-500 w-[260px]"
+              className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl pl-11 pr-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500 w-[260px]"
             />
 
           </div>
@@ -320,13 +390,13 @@ export default function Inventory() {
         </div>
 
         {/* Table */}
-        <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl overflow-hidden backdrop-blur-xl">
+        <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl overflow-hidden backdrop-blur-xl">
 
           <table className="w-full">
 
-            <thead className="border-b border-cyan-500/10">
+            <thead className="border-b border-black/10 dark:border-cyan-500/10">
 
-              <tr className="text-slate-400 text-sm">
+              <tr className="text-slate-500 dark:text-slate-400 text-sm">
 
                 <th className="text-left p-4">
                   Product
@@ -366,10 +436,10 @@ export default function Inventory() {
 
                   <tr
                     key={product.id}
-                    className="border-b border-white/5 hover:bg-white/5 transition-all"
+                    className="border-b border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                   >
 
-                    <td className="p-4 text-white font-medium">
+                    <td className="p-4 text-slate-900 dark:text-white font-medium">
 
                       {product.name}
 
@@ -379,7 +449,7 @@ export default function Inventory() {
 
                       <div className="flex items-center gap-3">
 
-                        <span className="text-slate-300">
+                        <span className="text-slate-600 dark:text-slate-300">
 
                           {product.quantity}
 
@@ -388,7 +458,7 @@ export default function Inventory() {
                         {product.quantity <=
                           product.minimumThreshold && (
 
-                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
 
                             Low Stock
 
@@ -399,13 +469,13 @@ export default function Inventory() {
 
                     </td>
 
-                    <td className="p-4 text-slate-300">
+                    <td className="p-4 text-slate-600 dark:text-slate-300">
 
                       ₱{product.costPrice}
 
                     </td>
 
-                    <td className="p-4 text-cyan-400 font-medium">
+                    <td className="p-4 text-cyan-600 dark:text-cyan-400 font-medium">
 
                       ₱{product.sellingPrice}
 
@@ -422,7 +492,21 @@ export default function Inventory() {
 
                         <Pencil
                           size={16}
-                          className="text-cyan-400"
+                          className="text-cyan-600 dark:text-cyan-400"
+                        />
+
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          openRestock(product)
+                        }
+                        className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/20 transition-all"
+                      >
+
+                        <PackagePlus
+                          size={16}
+                          className="text-emerald-600 dark:text-emerald-400"
                         />
 
                       </button>
@@ -438,7 +522,7 @@ export default function Inventory() {
 
                         <Trash2
                           size={16}
-                          className="text-red-400"
+                          className="text-red-600 dark:text-red-400"
                         />
 
                       </button>
@@ -460,9 +544,9 @@ export default function Inventory() {
 
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50">
 
-            <div className="w-[400px] bg-[#081028]/95 border border-cyan-500/10 rounded-3xl p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.15)]">
+            <div className="w-[400px] bg-white dark:bg-[#081028]/95 border border-black/10 dark:border-cyan-500/10 rounded-3xl p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.15)]">
 
-              <h2 className="text-2xl font-bold text-white mb-5">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-5">
 
                 {editingId
                   ? "Edit Product"
@@ -481,7 +565,7 @@ export default function Inventory() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
                 />
 
                 <input
@@ -493,7 +577,7 @@ export default function Inventory() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
                 />
 
                 <input
@@ -505,7 +589,7 @@ export default function Inventory() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
                 />
 
                 <input
@@ -517,7 +601,7 @@ export default function Inventory() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
                 />
 
               </div>
@@ -542,7 +626,76 @@ export default function Inventory() {
 
                     setEditingId(null)
                   }}
-                  className="flex-1 bg-white/5 border border-white/10 hover:bg-white/10 transition-all rounded-2xl py-3 font-medium"
+                  className="flex-1 bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:bg-black/10 dark:hover:bg-white/10 transition-all rounded-2xl py-3 font-medium"
+                >
+
+                  Cancel
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        )}
+
+        {/* Restock Modal */}
+        {restockId && (
+
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50">
+
+            <div className="w-[400px] bg-white dark:bg-[#081028]/95 border border-black/10 dark:border-emerald-500/10 rounded-3xl p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(16,185,129,0.15)]">
+
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+
+                Restock Product
+
+              </h2>
+
+              <p className="text-slate-500 dark:text-slate-400 text-sm mb-5">
+
+                {
+                  products.find(
+                    (product: any) =>
+                      product.id === restockId
+                  )?.name
+                }
+
+              </p>
+
+              <input
+                type="number"
+                placeholder="Quantity to add"
+                value={restockQty}
+                onChange={(e) =>
+                  setRestockQty(
+                    e.target.value
+                  )
+                }
+                className="w-full bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
+              />
+
+              <div className="flex gap-3 mt-6">
+
+                <button
+                  onClick={handleRestock}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-400 transition-all rounded-2xl py-3 font-medium shadow-[0_0_20px_rgba(16,185,129,0.5)]"
+                >
+
+                  Add Stock
+
+                </button>
+
+                <button
+                  onClick={() => {
+
+                    setRestockId(null)
+
+                    setRestockQty("")
+                  }}
+                  className="flex-1 bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:bg-black/10 dark:hover:bg-white/10 transition-all rounded-2xl py-3 font-medium"
                 >
 
                   Cancel

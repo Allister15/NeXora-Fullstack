@@ -1,2 +1,2 @@
 export const BASE_URL =
-  "https://begins-targets-electronic-collect.trycloudflare.com/api/v1"
+  "http://localhost:8080/api/v1"

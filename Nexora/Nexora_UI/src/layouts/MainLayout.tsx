@@ -20,15 +20,21 @@ import {
   LogOut,
   Wallet,
   Bell,
+  ShieldCheck,
 } from "lucide-react"
 
 import FloatingAI from "../components/FloatingAI"
+import FloatingTools from "../components/FloatingTools"
 
 import { useTheme } from "../context/ThemeContext"
 
 import {
   getNotifications,
 } from "../services/notificationService"
+
+import { logoutUser } from "../services/authService"
+
+import { isAdmin } from "../utils/auth"
 
 type Props = {
   children: React.ReactNode
@@ -54,7 +60,25 @@ export default function MainLayout({
     toggleTheme,
   } = useTheme()
 
-  function handleLogout() {
+  async function handleLogout() {
+
+    const refreshToken =
+      localStorage.getItem(
+        "refreshToken"
+      )
+
+    // Best-effort server-side revocation; never block logout on it.
+    if (refreshToken) {
+
+      try {
+
+        await logoutUser(refreshToken)
+
+      } catch (error) {
+
+        console.error(error)
+      }
+    }
 
     localStorage.removeItem(
       "accessToken"
@@ -68,11 +92,9 @@ export default function MainLayout({
       "user"
     )
 
-    navigate("/")
     localStorage.removeItem(
       "aiSessionId"
     )
-
 
     navigate("/login")
   }
@@ -138,6 +160,14 @@ export default function MainLayout({
       path: "/leaderboard",
       icon: <Trophy size={22} />,
     },
+
+    ...(isAdmin()
+      ? [{
+          name: "Admin",
+          path: "/admin",
+          icon: <ShieldCheck size={22} />,
+        }]
+      : []),
   ]
 
   return (
@@ -175,7 +205,7 @@ export default function MainLayout({
 
           {/* User Header */}
           <Link
-            to="/dashboard"
+            to="/profile"
             className={`
               flex items-center
               mb-10
@@ -212,7 +242,7 @@ export default function MainLayout({
                 <p
                   className="
                     text-sm
-                    text-slate-400
+                    text-slate-500 dark:text-slate-400
                     truncate
                     max-w-[160px]
                   "
@@ -251,7 +281,7 @@ export default function MainLayout({
                     }
 
                     ${active
-                      ? "bg-cyan-500 text-white shadow-lg"
+                      ? "bg-cyan-500 text-slate-900 dark:text-white shadow-lg"
                       : "hover:bg-black/5 dark:hover:bg-white/5"
                     }
                   `}
@@ -356,8 +386,11 @@ export default function MainLayout({
         `}
       >
 
-        {/* Top Bar */}
-        <div className="flex justify-end mb-6 relative">
+        {/* Spacer reserving the (now fixed) top bar's height */}
+        <div className="h-12 mb-6" />
+
+        {/* Top Bar — fixed so the notification bell stays on screen while scrolling */}
+        <div className="fixed top-6 right-8 z-[60]">
 
           <button
             onClick={() =>
@@ -393,7 +426,7 @@ export default function MainLayout({
                   w-5 h-5
                   rounded-full
                   bg-red-500
-                  text-white
+                  text-slate-900 dark:text-white
                   text-xs
                   flex items-center justify-center
                 "
@@ -458,7 +491,7 @@ export default function MainLayout({
 
                       </div>
 
-                      <div className="text-slate-400 text-xs mt-1">
+                      <div className="text-slate-500 dark:text-slate-400 text-xs mt-1">
 
                         {notification.message}
 
@@ -484,7 +517,7 @@ export default function MainLayout({
           p-4
           text-cyan-500
           hover:bg-black/5
-          dark:hover:bg-white/5
+          dark:hover:bg-black/5 dark:hover:bg-white/5
           font-medium
         "
               >
@@ -502,6 +535,9 @@ export default function MainLayout({
         {children}
 
       </main>
+
+      {/* Floating Tools (Profit Simulator + Margin Calculator) */}
+      <FloatingTools />
 
       {/* Floating AI */}
       <FloatingAI />
