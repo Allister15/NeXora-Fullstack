@@ -1,5 +1,4 @@
-const BASE_URL =
-  "http://localhost:8080/api/v1"
+import { apiFetch } from "./apiClient"
 
 type SendMessageData = {
   prompt: string
@@ -10,27 +9,20 @@ export async function sendAIMessage(
   data: SendMessageData
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/ai/chat",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify(data),
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/ai/chat`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-
-        Authorization:
-          `Bearer ${token}`,
-      },
-
-      body: JSON.stringify(data),
-    }
-  )
 
   const result =
     await response.json()
@@ -50,22 +42,13 @@ export async function getAIHistory(
   sessionId: string
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      `/ai/history?sessionId=${sessionId}`,
+      {
+        method: "GET",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/ai/history?sessionId=${sessionId}`,
-    {
-      method: "GET",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()

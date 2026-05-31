@@ -4,7 +4,7 @@ import Dashboard from "./pages/Dashboard"
 import Inventory from "./pages/Inventory"
 import Transactions from "./pages/Transactions"
 import Expenses from "./pages/Expenses"
-
+import Notifications from "./pages/Notifications"
 import Leaderboard from "./pages/Leaderboard"
 
 import Login from "./pages/Login"
@@ -87,6 +87,15 @@ export default function App() {
           <ProtectedRoute>
             <Leaderboard />
           </ProtectedRoute>
+        }
+      />
+
+      <Route
+         path="/notifications"
+         element={
+         <ProtectedRoute>
+           <Notifications />
+         </ProtectedRoute>
         }
       />
 

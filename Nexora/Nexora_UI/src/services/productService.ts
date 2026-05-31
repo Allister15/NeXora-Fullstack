@@ -1,24 +1,25 @@
-const BASE_URL =
-  "http://localhost:8080/api/v1"
+import { apiFetch } from "./apiClient"
+
+type ProductData = {
+  name: string
+  sku: string
+  costPrice: number
+  sellingPrice: number
+  quantity: number
+  minimumThreshold: number
+  category: string
+  description: string
+}
 
 export async function getProducts() {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/products",
+      {
+        method: "GET",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/products`,
-    {
-      method: "GET",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()
@@ -34,42 +35,24 @@ export async function getProducts() {
   return result
 }
 
-type ProductData = {
-  name: string
-  sku: string
-  costPrice: number
-  sellingPrice: number
-  quantity: number
-  minimumThreshold: number
-  category: string
-  description: string
-}
-
 export async function createProduct(
   data: ProductData
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/products",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify(data),
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/products`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-
-        Authorization:
-          `Bearer ${token}`,
-      },
-
-      body: JSON.stringify(data),
-    }
-  )
 
   const result =
     await response.json()
@@ -89,22 +72,13 @@ export async function deleteProduct(
   id: string
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      `/products/${id}`,
+      {
+        method: "DELETE",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/products/${id}`,
-    {
-      method: "DELETE",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()
@@ -125,27 +99,20 @@ export async function updateProduct(
   data: ProductData
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      `/products/${id}`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify(data),
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/products/${id}`,
-    {
-      method: "PUT",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-
-        Authorization:
-          `Bearer ${token}`,
-      },
-
-      body: JSON.stringify(data),
-    }
-  )
 
   const result =
     await response.json()

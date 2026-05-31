@@ -1,10 +1,17 @@
 import { ArrowRight } from "lucide-react"
-
-import { Link } from "react-router-dom"
+import { useState } from "react"
+import LoginModal from "../components/LoginModal"
+import RegisterModal from "../components/RegisterModal"
 
 import PublicLayout from "../layouts/PublicLayout"
 
 export default function Home() {
+
+  const [showLogin, setShowLogin] =
+    useState(false)
+
+  const [showRegister, setShowRegister] =
+    useState(false)
 
   return (
 
@@ -46,21 +53,33 @@ export default function Home() {
             {/* Bottom Area */}
             <div className="mt-10 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8">
 
-              {/* CTA */}
-              <div>
-
-                <Link
-                  to="/register"
-                  className="bg-white dark:bg-cyan-500 hover:bg-slate-100 dark:hover:bg-cyan-400 transition-all text-[#1e3a8a] dark:text-white px-8 py-4 rounded-2xl text-lg font-bold flex items-center gap-3 shadow-lg w-fit"
-                >
-
-                  Get Started
-
-                  <ArrowRight size={22} />
-
-                </Link>
-
-              </div>
+              <button
+                onClick={() =>
+                  setShowRegister(true)
+                }
+                className="
+                  bg-white
+                  dark:bg-cyan-500
+                  hover:bg-slate-100
+                  dark:hover:bg-cyan-400
+                  transition-all
+                  text-[#1e3a8a]
+                  dark:text-white
+                  px-8
+                  py-4
+                  rounded-2xl
+                  text-lg
+                  font-bold
+                  flex
+                  items-center
+                  gap-3
+                  shadow-lg
+                  w-fit
+                "
+              >
+                Get Started
+                <ArrowRight size={22} />
+              </button>
 
               {/* Description */}
               <div className="max-w-[450px] text-right">
@@ -87,6 +106,44 @@ export default function Home() {
         </div>
 
       </section>
+
+      {showLogin && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            onClick={() => setShowLogin(false)}
+          />
+
+          <div className="relative z-10">
+
+            <LoginModal />
+
+          </div>
+
+        </div>
+
+      )}
+
+      {showRegister && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            onClick={() => setShowRegister(false)}
+          />
+
+          <div className="relative z-10">
+
+            <RegisterModal />
+
+          </div>
+
+        </div>
+
+      )}
 
     </PublicLayout>
 

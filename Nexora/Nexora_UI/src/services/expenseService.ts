@@ -1,5 +1,4 @@
-const BASE_URL =
-  "http://localhost:8080/api/v1"
+import { apiFetch } from "./apiClient"
 
 type CreateExpenseData = {
   title: string
@@ -13,27 +12,20 @@ export async function createExpense(
   data: CreateExpenseData
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/expenses",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify(data),
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/expenses`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-
-        Authorization:
-          `Bearer ${token}`,
-      },
-
-      body: JSON.stringify(data),
-    }
-  )
 
   const result =
     await response.json()
@@ -51,22 +43,13 @@ export async function createExpense(
 
 export async function getExpenses() {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/expenses",
+      {
+        method: "GET",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/expenses`,
-    {
-      method: "GET",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()
