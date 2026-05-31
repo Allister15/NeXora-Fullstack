@@ -3,6 +3,7 @@ package com.project.NexoraBackend.nexora.dashboard.controller;
 import lombok.RequiredArgsConstructor;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.shared.dto.ApiResponse;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -31,6 +32,11 @@ public class DashboardController {
 			@RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth monthB
 	) {
 		return ApiResponse.ok(dashboardService.compareMonths(monthA, monthB));
+	}
+
+	@GetMapping("/periods")
+	public ApiResponse<PeriodSummaryResponse> getPeriodSummary() {
+		return ApiResponse.ok(dashboardService.getPeriodSummary());
 	}
 
 }

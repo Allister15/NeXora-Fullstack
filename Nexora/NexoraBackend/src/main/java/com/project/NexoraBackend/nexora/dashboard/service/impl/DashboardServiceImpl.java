@@ -8,6 +8,8 @@ import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.Summary;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse.MonthDelta;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse.MonthSummary;
+import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.expenses.entity.Expense;
 import com.project.NexoraBackend.nexora.expenses.repository.ExpenseRepository;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Comparator;
@@ -102,6 +105,27 @@ public class DashboardServiceImpl implements DashboardService {
 				b.netProfit().subtract(a.netProfit())
 		);
 		return new MonthComparisonResponse(a, b, delta);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public PeriodSummaryResponse getPeriodSummary() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		LocalDate today = LocalDate.now();
+		LocalDate weekStart = today.with(DayOfWeek.MONDAY);
+		YearMonth month = YearMonth.from(today);
+		return new PeriodSummaryResponse(
+				periodMetrics(userId, "Today", today, today),
+				periodMetrics(userId, "This Week", weekStart, weekStart.plusDays(6)),
+				periodMetrics(userId, "This Month", month.atDay(1), month.atEndOfMonth())
+		);
+	}
+
+	private PeriodMetrics periodMetrics(UUID userId, String label, LocalDate start, LocalDate end) {
+		BigDecimal revenue = saleRepository.sumRevenueByUserBetween(userId, start, end);
+		BigDecimal grossProfit = saleRepository.sumProfitByUserBetween(userId, start, end);
+		BigDecimal expenses = expenseRepository.sumAmountByUserBetween(userId, start, end);
+		return new PeriodMetrics(label, revenue, grossProfit.subtract(expenses));
 	}
 
 	private MonthSummary monthSummary(UUID userId, YearMonth month) {
