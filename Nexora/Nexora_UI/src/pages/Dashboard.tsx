@@ -53,6 +53,13 @@ export default function Dashboard() {
 
       setDashboard(result.data)
 
+      const periodsResult =
+        await getDashboardPeriods()
+
+      setPeriods(
+        periodsResult.data
+      )
+
     } catch (err: any) {
 
       toast.error(
@@ -292,10 +299,11 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Performance by Period */}
-        <div className="mb-5">
+        {/* Period Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
 
-          <div className="mb-3">
+          {/* Today */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
 
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Performance by Period
@@ -307,9 +315,14 @@ export default function Dashboard() {
 
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* This Week */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
 
-            {periodCards.map((period: any) => (
+            <h3 className="text-slate-300 text-xl mb-6">
+              This Week
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
 
               <div
                 key={period.label}
@@ -320,7 +333,9 @@ export default function Dashboard() {
                   {period.label}
                 </p>
 
-                <div className="flex items-center justify-between mb-3">
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisWeek?.netProfit?.toLocaleString() || 0}
+                </p>
 
                   <span className="text-slate-500 dark:text-slate-400 text-xs">
                     Revenue
@@ -331,9 +346,10 @@ export default function Dashboard() {
                     {period.revenue?.toLocaleString() || 0}
                   </span>
 
-                </div>
+          </div>
 
-                <div className="flex items-center justify-between">
+          {/* This Month */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
 
                   <span className="text-slate-500 dark:text-slate-400 text-xs">
                     Net Profit
@@ -350,11 +366,31 @@ export default function Dashboard() {
                     {period.netProfit?.toLocaleString() || 0}
                   </span>
 
-                </div>
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.thisMonth?.revenue?.toLocaleString() || 0}
+                </p>
 
               </div>
 
-            ))}
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisMonth?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
 
           </div>
 
