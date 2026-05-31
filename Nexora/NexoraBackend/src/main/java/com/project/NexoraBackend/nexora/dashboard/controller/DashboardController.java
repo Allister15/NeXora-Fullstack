@@ -2,6 +2,7 @@ package com.project.NexoraBackend.nexora.dashboard.controller;
 
 import lombok.RequiredArgsConstructor;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.MetricTrendsResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
@@ -37,6 +38,11 @@ public class DashboardController {
 	@GetMapping("/periods")
 	public ApiResponse<PeriodSummaryResponse> getPeriodSummary() {
 		return ApiResponse.ok(dashboardService.getPeriodSummary());
+	}
+
+	@GetMapping("/trends")
+	public ApiResponse<MetricTrendsResponse> getTrends() {
+		return ApiResponse.ok(dashboardService.getTrends());
 	}
 
 }

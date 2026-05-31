@@ -15,11 +15,15 @@ import { toast } from "sonner"
 
 import {
   getDashboard,
+  getPeriodSummary,
 } from "../services/dashboardService"
 
 export default function Dashboard() {
 
   const [dashboard, setDashboard] =
+    useState<any>(null)
+
+  const [periods, setPeriods] =
     useState<any>(null)
 
   async function fetchDashboard() {
@@ -42,14 +46,43 @@ export default function Dashboard() {
     }
   }
 
+  async function fetchPeriods() {
+
+    try {
+
+      const result =
+        await getPeriodSummary()
+
+      setPeriods(result.data)
+
+    } catch (err: any) {
+
+      toast.error(
+        err.message ||
+        "Failed to fetch period summary"
+      )
+    }
+  }
+
   useEffect(() => {
 
     fetchDashboard()
+
+    fetchPeriods()
 
   }, [])
 
   const summary =
     dashboard?.summary
+
+  const periodCards =
+    periods
+      ? [
+          periods.today,
+          periods.thisWeek,
+          periods.thisMonth,
+        ]
+      : []
 
   return (
 
@@ -204,6 +237,74 @@ export default function Dashboard() {
             <p className="text-blue-400 mt-3 text-xs font-medium">
               Live inventory value
             </p>
+
+          </div>
+
+        </div>
+
+        {/* Performance by Period */}
+        <div className="mb-5">
+
+          <div className="mb-3">
+
+            <h2 className="text-xl font-bold text-white">
+              Performance by Period
+            </h2>
+
+            <p className="text-slate-400 mt-1 text-xs">
+              Revenue and net profit for today, this week, and this month
+            </p>
+
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            {periodCards.map((period: any) => (
+
+              <div
+                key={period.label}
+                className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl hover:scale-[1.01] transition-all duration-300"
+              >
+
+                <p className="text-slate-300 text-sm mb-4">
+                  {period.label}
+                </p>
+
+                <div className="flex items-center justify-between mb-3">
+
+                  <span className="text-slate-400 text-xs">
+                    Revenue
+                  </span>
+
+                  <span className="text-cyan-400 font-semibold">
+                    ₱
+                    {period.revenue?.toLocaleString() || 0}
+                  </span>
+
+                </div>
+
+                <div className="flex items-center justify-between">
+
+                  <span className="text-slate-400 text-xs">
+                    Net Profit
+                  </span>
+
+                  <span
+                    className={
+                      Number(period.netProfit) < 0
+                        ? "text-pink-400 font-semibold"
+                        : "text-emerald-400 font-semibold"
+                    }
+                  >
+                    ₱
+                    {period.netProfit?.toLocaleString() || 0}
+                  </span>
+
+                </div>
+
+              </div>
+
+            ))}
 
           </div>
 

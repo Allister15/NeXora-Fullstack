@@ -112,7 +112,7 @@ export default function Leaderboard() {
 
               <p className="text-slate-400 text-sm mt-1">
 
-                Top performing businesses
+                Ranked by daily net profit
 
               </p>
 
@@ -166,7 +166,7 @@ export default function Leaderboard() {
 
                   <p className="text-slate-400">
 
-                    {myRank.score.toLocaleString()} points
+                    ₱{myRank.score.toLocaleString()} net profit today
 
                   </p>
 
@@ -199,7 +199,7 @@ export default function Leaderboard() {
                 </h3>
 
                 <p className="text-slate-400 text-sm">
-                  {second?.score.toLocaleString()} pts
+                  ₱{second?.score.toLocaleString()}
                 </p>
 
               </div>
@@ -220,7 +220,7 @@ export default function Leaderboard() {
                 </p>
 
                 <p className="text-slate-300 mt-1">
-                  {first?.score.toLocaleString()} pts
+                  ₱{first?.score.toLocaleString()}
                 </p>
 
               </div>
@@ -237,7 +237,7 @@ export default function Leaderboard() {
                 </h3>
 
                 <p className="text-slate-400 text-sm">
-                  {third?.score.toLocaleString()} pts
+                  ₱{third?.score.toLocaleString()}
                 </p>
 
               </div>
@@ -347,13 +347,13 @@ export default function Leaderboard() {
 
                     <h2 className="text-2xl font-bold text-cyan-400">
 
-                      {user.score.toLocaleString()}
+                      ₱{user.score.toLocaleString()}
 
                     </h2>
 
                     <p className="text-slate-400 text-sm">
 
-                      points
+                      net profit today
 
                     </p>
 
