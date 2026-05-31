@@ -15,11 +15,15 @@ import { toast } from "sonner"
 
 import {
   getDashboard,
+  getDashboardPeriods,
 } from "../services/dashboardService"
 
 export default function Dashboard() {
 
   const [dashboard, setDashboard] =
+    useState<any>(null)
+
+  const [periods, setPeriods] =
     useState<any>(null)
 
   async function fetchDashboard() {
@@ -32,6 +36,13 @@ export default function Dashboard() {
       console.log(result.data)
 
       setDashboard(result.data)
+
+      const periodsResult =
+        await getDashboardPeriods()
+
+      setPeriods(
+        periodsResult.data
+      )
 
     } catch (err: any) {
 
@@ -204,6 +215,122 @@ export default function Dashboard() {
             <p className="text-blue-400 mt-3 text-xs font-medium">
               Live inventory value
             </p>
+
+          </div>
+
+        </div>
+
+        {/* Period Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+
+          {/* Today */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
+
+            <h3 className="text-slate-300 text-xl mb-6">
+              Today
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.today?.revenue?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.today?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* This Week */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
+
+            <h3 className="text-slate-300 text-xl mb-6">
+              This Week
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.thisWeek?.revenue?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisWeek?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* This Month */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
+
+            <h3 className="text-slate-300 text-xl mb-6">
+              This Month
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.thisMonth?.revenue?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisMonth?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
 
           </div>
 
