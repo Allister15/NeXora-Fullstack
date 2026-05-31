@@ -92,7 +92,7 @@ export async function getPeriodSummary() {
 
     throw new Error(
       result.message ||
-      "Failed to fetch periods"
+      "Failed to fetch period summary"
     )
   }
 
