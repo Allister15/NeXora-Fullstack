@@ -38,7 +38,7 @@ export default function Home() {
             {/* Hero Text */}
             <div className="max-w-[800px]">
 
-              <h1 className="text-white text-4xl md:text-7xl font-black leading-[0.95] tracking-tight">
+              <h1 className="text-[#1e3a8a] dark:text-white text-4xl md:text-7xl font-black leading-[0.95] tracking-tight">
 
                 THE NEXT
                 <br />

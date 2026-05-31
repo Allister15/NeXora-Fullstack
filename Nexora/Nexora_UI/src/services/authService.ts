@@ -76,6 +76,76 @@ export async function registerUser(
   return result
 }
 
+export async function logoutUser(
+  refreshToken: string
+) {
+
+  const response = await fetch(
+    `${BASE_URL}/auth/logout`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+
+      body: JSON.stringify({
+        refreshToken,
+      }),
+    }
+  )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Failed to logout"
+    )
+  }
+
+  return result
+}
+
+export async function resetPassword(
+  token: string,
+  newPassword: string
+) {
+
+  const response = await fetch(
+    `${BASE_URL}/auth/reset-password`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+
+      body: JSON.stringify({
+        token,
+        newPassword,
+      }),
+    }
+  )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Failed to reset password"
+    )
+  }
+
+  return result
+}
+
 export async function refreshAccessToken() {
 
   const refreshToken =

@@ -334,6 +334,7 @@ export default function Register() {
 
                     <button
                         type="button"
+                        onClick={() => navigate("/login")}
                         className="text-cyan-500 hover:underline"
                     >
                         Login

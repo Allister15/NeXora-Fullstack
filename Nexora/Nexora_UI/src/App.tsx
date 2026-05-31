@@ -6,14 +6,18 @@ import Transactions from "./pages/Transactions"
 import Expenses from "./pages/Expenses"
 import Notifications from "./pages/Notifications"
 import Leaderboard from "./pages/Leaderboard"
+import Profile from "./pages/Profile"
+import Admin from "./pages/Admin"
 
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import ForgotPassword from "./pages/ForgotPassword"
+import ResetPassword from "./pages/ResetPassword"
 
 import Home from "./pages/Home"
 
 import ProtectedRoute from "./routes/ProtectedRoute"
+import AdminRoute from "./routes/AdminRoute"
 
 export default function App() {
 
@@ -41,6 +45,11 @@ export default function App() {
       <Route
         path="/forgot-password"
         element={<ForgotPassword />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
       />
 
       {/* PROTECTED ROUTES */}
@@ -96,6 +105,26 @@ export default function App() {
          <ProtectedRoute>
            <Notifications />
          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          </ProtectedRoute>
         }
       />
 

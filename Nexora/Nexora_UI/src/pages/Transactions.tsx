@@ -154,15 +154,15 @@ export default function Transactions() {
         {/* Header */}
         <div className="mb-5">
 
-          <div className="bg-[#081028]/70 backdrop-blur-xl border border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#081028]/70 backdrop-blur-xl border border-black/10 dark:border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
 
             <div>
 
-              <h1 className="text-3xl font-bold text-white">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
                 Transactions
               </h1>
 
-              <p className="text-slate-400 text-sm mt-1">
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
                 Track your financial activity
               </p>
 
@@ -172,7 +172,7 @@ export default function Transactions() {
 
               <ReceiptText
                 size={22}
-                className="text-white"
+                className="text-slate-900 dark:text-white"
               />
 
             </div>
@@ -201,7 +201,7 @@ export default function Transactions() {
                   e.target.value
                 )
               }
-              className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl pl-11 pr-4 py-3 text-sm outline-none text-white placeholder:text-slate-500 w-[260px]"
+              className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl pl-11 pr-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500 w-[260px]"
             />
 
           </div>
@@ -223,13 +223,13 @@ export default function Transactions() {
         </div>
 
         {/* Table */}
-        <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl overflow-hidden backdrop-blur-xl">
+        <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl overflow-hidden backdrop-blur-xl">
 
           <table className="w-full">
 
-            <thead className="border-b border-cyan-500/10">
+            <thead className="border-b border-black/10 dark:border-cyan-500/10">
 
-              <tr className="text-slate-400 text-sm">
+              <tr className="text-slate-500 dark:text-slate-400 text-sm">
 
                 <th className="text-left p-4">
                   Product
@@ -269,36 +269,36 @@ export default function Transactions() {
 
                   <tr
                     key={transaction.id}
-                    className="border-b border-white/5 hover:bg-white/5 transition-all"
+                    className="border-b border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                   >
 
-                    <td className="p-4 text-white font-medium">
+                    <td className="p-4 text-slate-900 dark:text-white font-medium">
 
                       {transaction.productName}
 
                     </td>
 
-                    <td className="p-4 text-slate-300">
+                    <td className="p-4 text-slate-600 dark:text-slate-300">
 
                       {transaction.quantity}
 
                     </td>
 
-                    <td className="p-4 text-cyan-400 font-medium">
+                    <td className="p-4 text-cyan-600 dark:text-cyan-400 font-medium">
 
                       ₱
                       {transaction.revenue}
 
                     </td>
 
-                    <td className="p-4 text-emerald-400 font-medium">
+                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">
 
                       ₱
                       {transaction.profit}
 
                     </td>
 
-                    <td className="p-4 text-slate-400 text-sm">
+                    <td className="p-4 text-slate-500 dark:text-slate-400 text-sm">
 
                       {transaction.transactionDate}
 
@@ -319,9 +319,9 @@ export default function Transactions() {
 
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50">
 
-            <div className="w-[400px] bg-[#081028]/95 border border-cyan-500/10 rounded-3xl p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.15)]">
+            <div className="w-[400px] bg-white dark:bg-[#081028]/95 border border-black/10 dark:border-cyan-500/10 rounded-3xl p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.15)]">
 
-              <h2 className="text-2xl font-bold text-white mb-5">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-5">
                 Create Sale
               </h2>
 
@@ -334,7 +334,7 @@ export default function Transactions() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white [&>option]:bg-white [&>option]:text-slate-900"
                 >
 
                   <option value="">
@@ -366,7 +366,7 @@ export default function Transactions() {
                       e.target.value
                     )
                   }
-                  className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                  className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-500"
                 />
 
               </div>
@@ -386,7 +386,7 @@ export default function Transactions() {
                   onClick={() =>
                     setOpen(false)
                   }
-                  className="flex-1 bg-white/5 border border-white/10 hover:bg-white/10 transition-all rounded-2xl py-3 font-medium"
+                  className="flex-1 bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:bg-black/10 dark:hover:bg-white/10 transition-all rounded-2xl py-3 font-medium"
                 >
 
                   Cancel

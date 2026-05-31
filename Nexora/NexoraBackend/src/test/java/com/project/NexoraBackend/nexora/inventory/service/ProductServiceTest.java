@@ -8,9 +8,11 @@ import com.project.NexoraBackend.nexora.auth.security.SecurityContextHelper;
 import com.project.NexoraBackend.nexora.inventory.dto.ProductRequest;
 import com.project.NexoraBackend.nexora.inventory.entity.Product;
 import com.project.NexoraBackend.nexora.inventory.exception.DuplicateSkuException;
+import com.project.NexoraBackend.nexora.inventory.exception.ProductInUseException;
 import com.project.NexoraBackend.nexora.inventory.exception.ProductNotFoundException;
 import com.project.NexoraBackend.nexora.inventory.mapper.ProductMapper;
 import com.project.NexoraBackend.nexora.inventory.repository.ProductRepository;
+import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -43,6 +45,9 @@ class ProductServiceTest {
 
 	@Mock
 	private SecurityContextHelper securityContextHelper;
+
+	@Mock
+	private SaleTransactionRepository saleTransactionRepository;
 
 	@InjectMocks
 	private ProductServiceImpl productService;
@@ -147,10 +152,35 @@ class ProductServiceTest {
 
 		when(securityContextHelper.getCurrentUserId()).thenReturn(userId);
 		when(productRepository.findByIdAndUser_Id(productId, userId)).thenReturn(Optional.of(product));
+		when(saleTransactionRepository.existsByProduct_Id(productId)).thenReturn(false);
 
 		productService.deleteProduct(productId);
 
 		verify(productRepository).delete(product);
+	}
+
+	@Test
+	void deleteProduct_throwsWhenProductHasSales() {
+		UUID productId = UUID.randomUUID();
+		User user = new User("owner@example.com", "hash", "Owner", "Business");
+		Product product = new Product(
+				user,
+				"Widget",
+				"SKU-1",
+				new BigDecimal("100"),
+				new BigDecimal("150"),
+				5,
+				1,
+				null,
+				null
+		);
+
+		when(securityContextHelper.getCurrentUserId()).thenReturn(userId);
+		when(productRepository.findByIdAndUser_Id(productId, userId)).thenReturn(Optional.of(product));
+		when(saleTransactionRepository.existsByProduct_Id(productId)).thenReturn(true);
+
+		assertThrows(ProductInUseException.class, () -> productService.deleteProduct(productId));
+		verify(productRepository, never()).delete(any(Product.class));
 	}
 
 	private ProductResponse sampleResponse() {

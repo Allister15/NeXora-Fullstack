@@ -68,6 +68,42 @@ export async function createProduct(
   return result
 }
 
+export async function restockProduct(
+  id: string,
+  quantity: number
+) {
+
+  const response =
+    await apiFetch(
+      `/products/${id}/restock`,
+      {
+        method: "PATCH",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify({
+          quantity,
+        }),
+      }
+    )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Failed to restock product"
+    )
+  }
+
+  return result
+}
+
 export async function deleteProduct(
   id: string
 ) {

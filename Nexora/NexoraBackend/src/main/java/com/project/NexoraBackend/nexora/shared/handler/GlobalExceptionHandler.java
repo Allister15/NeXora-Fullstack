@@ -78,7 +78,7 @@ public class GlobalExceptionHandler {
 	private HttpStatus resolveStatus(NexoraException ex) {
 		return switch (ex.getErrorCode()) {
 			case "RESOURCE_NOT_FOUND", "PRODUCT_NOT_FOUND" -> HttpStatus.NOT_FOUND;
-			case "EMAIL_ALREADY_EXISTS", "DUPLICATE_SKU", "USER_ALREADY_SUSPENDED", "USER_ALREADY_BANNED" ->
+			case "EMAIL_ALREADY_EXISTS", "DUPLICATE_SKU", "PRODUCT_IN_USE", "USER_ALREADY_SUSPENDED", "USER_ALREADY_BANNED" ->
 					HttpStatus.CONFLICT;
 			case "UNAUTHORIZED", "INVALID_CREDENTIALS", "INVALID_TOKEN", "INVALID_REFRESH_TOKEN" ->
 					HttpStatus.UNAUTHORIZED;
