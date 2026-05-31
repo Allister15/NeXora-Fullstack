@@ -212,10 +212,10 @@ export default function FloatingAI() {
       {/* Chat Window */}
       {open && (
 
-        <div className="fixed bottom-24 right-6 z-[9998] w-[360px] h-[520px] rounded-3xl overflow-hidden border border-cyan-500/20 bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-24 right-6 z-[9998] w-[360px] h-[520px] rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-300">
 
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-cyan-500/10">
+          <div className="flex items-center justify-between p-4 border-b border-black/10 dark:border-cyan-500/10">
 
             <div className="flex items-center gap-3">
 
@@ -230,7 +230,7 @@ export default function FloatingAI() {
 
               <div>
 
-                <h2 className="font-semibold text-white">
+                <h2 className="font-semibold text-black dark:text-white">
                   Nexora AI
                 </h2>
 
@@ -249,7 +249,7 @@ export default function FloatingAI() {
 
             {messages.length === 0 && (
 
-              <div className="bg-cyan-500/10 border border-cyan-500/20 text-slate-200 rounded-2xl p-3 text-sm max-w-[85%]">
+              <div className="bg-cyan-500/10 border border-cyan-500/20 text-slate-700 dark:text-slate-200 rounded-2xl p-3 text-sm max-w-[85%]">
 
                 Hello 👋
                 <br />
@@ -269,10 +269,9 @@ export default function FloatingAI() {
                   p-3
                   text-sm
 
-                  ${
-                    msg.sender === "USER"
-                      ? "ml-auto bg-cyan-500 text-white"
-                      : "bg-white/5 border border-white/10 text-slate-200"
+                  ${msg.sender === "USER"
+                    ? "ml-auto bg-cyan-500 text-white"
+                    : "bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-200"
                   }
                 `}
               >
@@ -336,7 +335,7 @@ export default function FloatingAI() {
 
             {loading && (
 
-              <div className="bg-white/5 border border-white/10 text-slate-200 rounded-2xl p-3 text-sm max-w-[85%] flex items-center gap-2">
+              <div className="bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-200 rounded-2xl p-3 text-sm max-w-[85%] flex items-center gap-2">
 
                 <Loader2
                   size={16}
@@ -353,7 +352,7 @@ export default function FloatingAI() {
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-cyan-500/10">
+          <div className="p-4 border-t border-black/10 dark:border-cyan-500/10">
 
             <div className="flex items-center gap-2">
 
@@ -371,7 +370,7 @@ export default function FloatingAI() {
                     handleSend()
                   }
                 }}
-                className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-white placeholder:text-slate-500"
+                className="flex-1 bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 py-3 text-sm outline-none text-black dark:text-white placeholder:text-slate-500"
               />
 
               <button
@@ -406,10 +405,9 @@ export default function FloatingAI() {
           flex items-center justify-center
           transition-all duration-300
 
-          ${
-            open
-              ? "bg-red-500 hover:bg-red-400 shadow-[0_0_35px_rgba(239,68,68,0.7)]"
-              : "bg-cyan-500 hover:bg-cyan-400 shadow-[0_0_35px_rgba(6,182,212,0.8)] hover:scale-110"
+          ${open
+            ? "bg-red-500 hover:bg-red-400 shadow-[0_0_35px_rgba(239,68,68,0.7)]"
+            : "bg-cyan-500 hover:bg-cyan-400 shadow-[0_0_35px_rgba(6,182,212,0.8)] hover:scale-110"
           }
         `}
       >

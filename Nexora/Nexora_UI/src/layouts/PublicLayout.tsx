@@ -1,4 +1,8 @@
 import { Link } from "react-router-dom"
+import { useState } from "react"
+
+import LoginModal from "../components/LoginModal"
+import RegisterModal from "../components/RegisterModal"
 
 import {
   Moon,
@@ -21,6 +25,12 @@ export default function PublicLayout({
     theme,
     toggleTheme,
   } = useTheme()
+
+  const [showLogin, setShowLogin] =
+    useState(false)
+
+  const [showRegister, setShowRegister] =
+    useState(false)
 
   return (
 
@@ -71,12 +81,12 @@ export default function PublicLayout({
               ABOUT US
             </Link>
 
-            <Link
-              to="/register"
+            <button
+              onClick={() => setShowRegister(true)}
               className="hover:text-[#1e3a8a] dark:hover:text-cyan-400 transition-all"
             >
               REGISTER
-            </Link>
+            </button>
 
           </nav>
 
@@ -95,12 +105,12 @@ export default function PublicLayout({
           </button>
 
           {/* Login */}
-          <Link
-            to="/login"
+          <button
+            onClick={() => setShowLogin(true)}
             className="bg-[#c9daf8] dark:bg-cyan-500 hover:bg-[#b6cef7] dark:hover:bg-cyan-400 transition-all px-6 py-3 rounded-2xl text-lg font-bold tracking-wider text-black dark:text-white"
           >
             LOGIN
-          </Link>
+          </button>
 
         </div>
 
@@ -112,6 +122,44 @@ export default function PublicLayout({
         {children}
 
       </main>
+
+      {showLogin && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            onClick={() => setShowLogin(false)}
+          />
+
+          <div className="relative z-10">
+
+            <LoginModal />
+
+          </div>
+
+        </div>
+
+      )}
+
+      {showRegister && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            onClick={() => setShowRegister(false)}
+          />
+
+          <div className="relative z-10">
+
+            <RegisterModal />
+
+          </div>
+
+        </div>
+
+      )}
 
     </div>
   )

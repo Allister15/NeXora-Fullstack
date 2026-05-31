@@ -1,24 +1,14 @@
-const BASE_URL =
-  "http://localhost:8080/api/v1"
+import { apiFetch } from "./apiClient"
 
 export async function getNotifications() {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/notifications",
+      {
+        method: "GET",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/notifications`,
-    {
-      method: "GET",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()
@@ -38,22 +28,13 @@ export async function markNotificationAsRead(
   id: string
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      `/notifications/${id}/read`,
+      {
+        method: "PATCH",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/notifications/${id}/read`,
-    {
-      method: "PATCH",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()

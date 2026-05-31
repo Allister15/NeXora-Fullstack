@@ -1,5 +1,4 @@
-const BASE_URL =
-  "http://localhost:8080/api/v1"
+import { BASE_URL } from "../config/api"
 
 type LoginData = {
   email: string
@@ -75,4 +74,65 @@ export async function registerUser(
   }
 
   return result
+}
+
+export async function refreshAccessToken() {
+
+  const refreshToken =
+    localStorage.getItem(
+      "refreshToken"
+    )
+
+  if (!refreshToken) {
+
+    throw new Error(
+      "No refresh token found"
+    )
+  }
+
+  const response = await fetch(
+    `${BASE_URL}/auth/refresh`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+
+      body: JSON.stringify({
+        refreshToken,
+      }),
+    }
+  )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Failed to refresh token"
+    )
+  }
+
+  localStorage.setItem(
+    "accessToken",
+    result.data.accessToken
+  )
+
+  localStorage.setItem(
+    "refreshToken",
+    result.data.refreshToken
+  )
+
+  localStorage.setItem(
+    "user",
+    JSON.stringify(
+      result.data.user
+    )
+  )
+
+  return result.data.accessToken
 }
