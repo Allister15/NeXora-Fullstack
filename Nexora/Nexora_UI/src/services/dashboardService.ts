@@ -24,7 +24,7 @@ export async function getDashboard() {
   return result
 }
 
-export async function getPeriodSummary() {
+export async function getDashboardPeriods() {
 
   const response =
     await apiFetch(
@@ -41,7 +41,7 @@ export async function getPeriodSummary() {
 
     throw new Error(
       result.message ||
-      "Failed to fetch period summary"
+      "Failed to fetch periods"
     )
   }
 

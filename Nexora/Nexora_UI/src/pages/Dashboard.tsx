@@ -15,7 +15,7 @@ import { toast } from "sonner"
 
 import {
   getDashboard,
-  getPeriodSummary,
+  getDashboardPeriods,
 } from "../services/dashboardService"
 
 export default function Dashboard() {
@@ -36,6 +36,13 @@ export default function Dashboard() {
       console.log(result.data)
 
       setDashboard(result.data)
+
+      const periodsResult =
+        await getDashboardPeriods()
+
+      setPeriods(
+        periodsResult.data
+      )
 
     } catch (err: any) {
 
@@ -242,69 +249,117 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Performance by Period */}
-        <div className="mb-5">
+        {/* Period Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
 
-          <div className="mb-3">
+          {/* Today */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
 
-            <h2 className="text-xl font-bold text-white">
-              Performance by Period
-            </h2>
+            <h3 className="text-slate-300 text-xl mb-6">
+              Today
+            </h3>
 
-            <p className="text-slate-400 mt-1 text-xs">
-              Revenue and net profit for today, this week, and this month
-            </p>
+            <div className="grid grid-cols-2 gap-6">
 
-          </div>
+              <div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-            {periodCards.map((period: any) => (
-
-              <div
-                key={period.label}
-                className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl hover:scale-[1.01] transition-all duration-300"
-              >
-
-                <p className="text-slate-300 text-sm mb-4">
-                  {period.label}
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
                 </p>
 
-                <div className="flex items-center justify-between mb-3">
-
-                  <span className="text-slate-400 text-xs">
-                    Revenue
-                  </span>
-
-                  <span className="text-cyan-400 font-semibold">
-                    ₱
-                    {period.revenue?.toLocaleString() || 0}
-                  </span>
-
-                </div>
-
-                <div className="flex items-center justify-between">
-
-                  <span className="text-slate-400 text-xs">
-                    Net Profit
-                  </span>
-
-                  <span
-                    className={
-                      Number(period.netProfit) < 0
-                        ? "text-pink-400 font-semibold"
-                        : "text-emerald-400 font-semibold"
-                    }
-                  >
-                    ₱
-                    {period.netProfit?.toLocaleString() || 0}
-                  </span>
-
-                </div>
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.today?.revenue?.toLocaleString() || 0}
+                </p>
 
               </div>
 
-            ))}
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.today?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* This Week */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
+
+            <h3 className="text-slate-300 text-xl mb-6">
+              This Week
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.thisWeek?.revenue?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisWeek?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* This Month */}
+          <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-4 backdrop-blur-xl">
+
+            <h3 className="text-slate-300 text-xl mb-6">
+              This Month
+            </h3>
+
+            <div className="grid grid-cols-2 gap-6">
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Revenue
+                </p>
+
+                <p className="text-3xl font-bold text-white">
+                  ₱{periods?.thisMonth?.revenue?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+              <div>
+
+                <p className="text-slate-400 text-sm mb-1">
+                  Profit
+                </p>
+
+                <p className="text-2xl font-semibold text-emerald-400">
+                  ₱{periods?.thisMonth?.netProfit?.toLocaleString() || 0}
+                </p>
+
+              </div>
+
+            </div>
 
           </div>
 
