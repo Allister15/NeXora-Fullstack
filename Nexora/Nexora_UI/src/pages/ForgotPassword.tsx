@@ -10,8 +10,7 @@ import Input from "../components/ui/Input"
 
 import Button from "../components/ui/Button"
 
-const BASE_URL =
-  "https://pools-equal-input-associate.trycloudflare.com/api/v1"
+import { BASE_URL } from "../config/api"
 
 export default function ForgotPassword() {
 

@@ -1,5 +1,4 @@
-const BASE_URL =
-  "https://pools-equal-input-associate.trycloudflare.com/api/v1"
+import { apiFetch } from "./apiClient"
 
 type CreateSaleData = {
   transactionDate: string
@@ -12,27 +11,20 @@ export async function createSale(
   data: CreateSaleData
 ) {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/sales",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        body: JSON.stringify(data),
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/sales`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-
-        Authorization:
-          `Bearer ${token}`,
-      },
-
-      body: JSON.stringify(data),
-    }
-  )
 
   const result =
     await response.json()
@@ -50,22 +42,13 @@ export async function createSale(
 
 export async function getSales() {
 
-  const token =
-    localStorage.getItem(
-      "accessToken"
+  const response =
+    await apiFetch(
+      "/sales",
+      {
+        method: "GET",
+      }
     )
-
-  const response = await fetch(
-    `${BASE_URL}/sales`,
-    {
-      method: "GET",
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-      },
-    }
-  )
 
   const result =
     await response.json()

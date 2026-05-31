@@ -1,61 +1,71 @@
 import { useEffect, useState } from "react"
 
-import { toast } from "sonner"
-
 import MainLayout from "../layouts/MainLayout"
-import PageWrapper from "../components/PageWrapper"
-
-import {
-  Bell,
-  Check,
-} from "lucide-react"
 
 import {
   getNotifications,
   markNotificationAsRead,
 } from "../services/notificationService"
 
+type Notification = {
+  id: string
+  type: string
+  title: string
+  message: string
+  read: boolean
+  createdAt: string
+}
+
 export default function Notifications() {
 
-  const [notifications, setNotifications] =
-    useState<any[]>([])
+  const [notifications,
+    setNotifications] =
+    useState<Notification[]>([])
 
-  async function fetchNotifications() {
-
-    try {
-
-      const result =
-        await getNotifications()
-
-      setNotifications(result.data)
-
-    } catch (err: any) {
-
-      toast.error(
-        err.message ||
-        "Failed to fetch notifications"
-      )
-    }
-  }
+  const [loading,
+    setLoading] =
+    useState(true)
 
   useEffect(() => {
 
-    fetchNotifications()
+    async function loadNotifications() {
+
+      try {
+
+        const result =
+          await getNotifications()
+
+        setNotifications(
+          result.data || []
+        )
+
+      } catch (error) {
+
+        console.error(error)
+
+      } finally {
+
+        setLoading(false)
+      }
+    }
+
+    loadNotifications()
 
   }, [])
 
-  async function handleMarkAsRead(
+  async function handleRead(
     id: string
   ) {
 
     try {
 
-      await markNotificationAsRead(id)
+      await markNotificationAsRead(
+        id
+      )
 
-      const updated =
+      setNotifications(
         notifications.map(
-          (notification: any) =>
-
+          (notification) =>
             notification.id === id
               ? {
                   ...notification,
@@ -63,19 +73,11 @@ export default function Notifications() {
                 }
               : notification
         )
-
-      setNotifications(updated)
-
-      toast.success(
-        "Notification marked as read"
       )
 
-    } catch (err: any) {
+    } catch (error) {
 
-      toast.error(
-        err.message ||
-        "Failed to update notification"
-      )
+      console.error(error)
     }
   }
 
@@ -83,153 +85,92 @@ export default function Notifications() {
 
     <MainLayout>
 
-      <PageWrapper>
+      <div className="space-y-4">
 
-        {/* Header */}
-        <div className="mb-5">
+        <h1 className="text-3xl font-bold">
 
-          <div className="bg-[#081028]/70 backdrop-blur-xl border border-cyan-500/10 rounded-2xl p-5 flex items-center justify-between">
+          Notifications
 
-            <div>
+        </h1>
 
-              <h1 className="text-3xl font-bold text-white">
+        {loading && (
 
-                Notifications
+          <p className="text-slate-400">
 
-              </h1>
+            Loading notifications...
 
-              <p className="text-slate-400 text-sm mt-1">
+          </p>
 
-                Stay updated with system activity
+        )}
+
+        {!loading &&
+          notifications.length === 0 && (
+
+          <p className="text-slate-400">
+
+            No notifications found
+
+          </p>
+
+        )}
+
+        {notifications.map(
+          (notification) => (
+
+            <div
+              key={notification.id}
+
+              onClick={() => {
+
+                if (!notification.read) {
+
+                  handleRead(
+                    notification.id
+                  )
+                }
+              }}
+
+              className={`
+                p-4
+                rounded-2xl
+                border
+                cursor-pointer
+                transition-all
+
+                ${
+                  notification.read
+                    ? "bg-white dark:bg-[#0f172a] border-black/10 dark:border-white/10"
+                    : "bg-cyan-500/10 border-cyan-500/30 hover:bg-cyan-500/20"
+                }
+              `}
+            >
+
+              <h2 className="font-semibold text-lg">
+
+                {notification.title}
+
+              </h2>
+
+              <p className="text-slate-400 mt-1">
+
+                {notification.message}
+
+              </p>
+
+              <p className="text-xs text-slate-500 mt-2">
+
+                {notification.read
+                  ? "Read"
+                  : "Unread"}
 
               </p>
 
             </div>
 
-            <div className="w-12 h-12 rounded-full bg-cyan-400 shadow-[0_0_30px_rgba(6,182,212,0.7)] flex items-center justify-center">
+          )
+        )}
 
-              <Bell
-                size={22}
-                className="text-white"
-              />
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Notification List */}
-        <div className="flex flex-col gap-4">
-
-          {notifications.length === 0 && (
-
-            <div className="bg-[#081028]/70 border border-cyan-500/10 rounded-2xl p-6 text-center text-slate-400">
-
-              No notifications yet
-
-            </div>
-          )}
-
-          {notifications.map(
-            (notification: any) => (
-
-              <div
-                key={notification.id}
-                className={`
-                  rounded-2xl
-                  border
-                  backdrop-blur-xl
-                  p-5
-                  transition-all
-
-                  ${
-                    notification.read
-                      ? "bg-[#081028]/50 border-white/5"
-                      : "bg-cyan-500/5 border-cyan-500/20 shadow-[0_0_20px_rgba(6,182,212,0.08)]"
-                  }
-                `}
-              >
-
-                <div className="flex justify-between items-start gap-5">
-
-                  <div>
-
-                    <div className="flex items-center gap-3 mb-2">
-
-                      <span
-                        className={`
-                          px-3 py-1 rounded-full text-xs font-medium
-
-                          ${
-                            notification.type === "LOW_STOCK"
-                              ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                              : "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                          }
-                        `}
-                      >
-
-                        {notification.type}
-
-                      </span>
-
-                      {!notification.read && (
-
-                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-
-                      )}
-
-                    </div>
-
-                    <h2 className="text-lg font-bold text-white">
-
-                      {notification.title}
-
-                    </h2>
-
-                    <p className="text-slate-400 mt-1">
-
-                      {notification.message}
-
-                    </p>
-
-                    <p className="text-xs text-slate-500 mt-3">
-
-                      {new Date(
-                        notification.createdAt
-                      ).toLocaleString()}
-
-                    </p>
-
-                  </div>
-
-                  {!notification.read && (
-
-                    <button
-                      onClick={() =>
-                        handleMarkAsRead(
-                          notification.id
-                        )
-                      }
-                      className="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 transition-all rounded-xl px-4 py-2 text-sm font-medium shadow-[0_0_15px_rgba(6,182,212,0.4)]"
-                    >
-
-                      <Check size={16} />
-
-                      Mark Read
-
-                    </button>
-                  )}
-
-                </div>
-
-              </div>
-            )
-          )}
-
-        </div>
-
-      </PageWrapper>
+      </div>
 
     </MainLayout>
   )

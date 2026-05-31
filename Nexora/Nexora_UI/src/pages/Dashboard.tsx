@@ -29,6 +29,8 @@ export default function Dashboard() {
       const result =
         await getDashboard()
 
+      console.log(result.data)
+
       setDashboard(result.data)
 
     } catch (err: any) {

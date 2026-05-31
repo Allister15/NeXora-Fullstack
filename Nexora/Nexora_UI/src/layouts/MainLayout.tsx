@@ -1,4 +1,7 @@
-import { useState } from "react"
+import {
+  useState,
+  useEffect,
+} from "react"
 
 import {
   Link,
@@ -23,6 +26,10 @@ import FloatingAI from "../components/FloatingAI"
 
 import { useTheme } from "../context/ThemeContext"
 
+import {
+  getNotifications,
+} from "../services/notificationService"
+
 type Props = {
   children: React.ReactNode
 }
@@ -37,6 +44,10 @@ export default function MainLayout({
 
   const [collapsed, setCollapsed] =
     useState(true)
+
+  const [notificationsOpen,
+    setNotificationsOpen] =
+    useState(false)
 
   const {
     theme,
@@ -57,12 +68,39 @@ export default function MainLayout({
       "user"
     )
 
-    navigate("/login")
+    navigate("/")
   }
 
   const user = JSON.parse(
     localStorage.getItem("user") || "{}"
   )
+
+  useEffect(() => {
+
+    async function loadNotifications() {
+
+      try {
+
+        const result =
+          await getNotifications()
+
+        setNotifications(
+          result.data || []
+        )
+
+      } catch (error) {
+
+        console.error(error)
+      }
+    }
+
+    loadNotifications()
+
+  }, [])
+
+  const [notifications,
+    setNotifications] =
+    useState<any[]>([])
 
   const links = [
     {
@@ -87,12 +125,6 @@ export default function MainLayout({
       name: "Expenses",
       path: "/expenses",
       icon: <Wallet size={22} />,
-    },
-
-    {
-      name: "Notifications",
-      path: "/notifications",
-      icon: <Bell size={22} />,
     },
 
     {
@@ -124,10 +156,9 @@ export default function MainLayout({
           border-r border-black/10 dark:border-white/10
           shadow-2xl
 
-          ${
-            collapsed
-              ? "w-24"
-              : "w-72"
+          ${collapsed
+            ? "w-24"
+            : "w-72"
           }
 
           bg-white dark:bg-[#0f172a]
@@ -144,10 +175,9 @@ export default function MainLayout({
               mb-10
               transition-all duration-300
 
-              ${
-                collapsed
-                  ? "justify-center"
-                  : "gap-4"
+              ${collapsed
+                ? "justify-center"
+                : "gap-4"
               }
             `}
           >
@@ -209,16 +239,14 @@ export default function MainLayout({
                     rounded-2xl
                     transition-all duration-300
 
-                    ${
-                      collapsed
-                        ? "justify-center px-0 py-4"
-                        : "gap-4 px-4 py-4"
+                    ${collapsed
+                      ? "justify-center px-0 py-4"
+                      : "gap-4 px-4 py-4"
                     }
 
-                    ${
-                      active
-                        ? "bg-cyan-500 text-white shadow-lg"
-                        : "hover:bg-black/5 dark:hover:bg-white/5"
+                    ${active
+                      ? "bg-cyan-500 text-white shadow-lg"
+                      : "hover:bg-black/5 dark:hover:bg-white/5"
                     }
                   `}
                 >
@@ -244,10 +272,9 @@ export default function MainLayout({
                 rounded-2xl
                 transition-all duration-300
 
-                ${
-                  collapsed
-                    ? "justify-center px-0 py-4"
-                    : "gap-4 px-4 py-4"
+                ${collapsed
+                  ? "justify-center px-0 py-4"
+                  : "gap-4 px-4 py-4"
                 }
 
                 hover:bg-black/5 dark:hover:bg-white/5
@@ -282,10 +309,9 @@ export default function MainLayout({
                 transition-all duration-300
                 text-red-500
 
-                ${
-                  collapsed
-                    ? "justify-center px-0 py-4"
-                    : "gap-4 px-4 py-4"
+                ${collapsed
+                  ? "justify-center px-0 py-4"
+                  : "gap-4 px-4 py-4"
                 }
 
                 hover:bg-red-500/10
@@ -317,13 +343,155 @@ export default function MainLayout({
           transition-all duration-300
           p-6 md:p-8
 
-          ${
-            collapsed
-              ? "ml-24"
-              : "ml-72"
+          ${collapsed
+            ? "ml-24"
+            : "ml-72"
           }
         `}
       >
+
+        {/* Top Bar */}
+        <div className="flex justify-end mb-6 relative">
+
+          <button
+            onClick={() =>
+              setNotificationsOpen(
+                !notificationsOpen
+              )
+            }
+            className="
+      relative
+      w-12 h-12
+      rounded-2xl
+      bg-white dark:bg-[#0f172a]
+      border border-black/10 dark:border-white/10
+      flex items-center justify-center
+      hover:scale-105
+      transition-all
+    "
+          >
+
+            <Bell size={22} />
+
+            {
+              notifications.filter(
+                notification =>
+                  !notification.read
+              ).length > 0 && (
+
+                <span
+                  className="
+                  absolute
+                  -top-1
+                  -right-1
+                  w-5 h-5
+                  rounded-full
+                  bg-red-500
+                  text-white
+                  text-xs
+                  flex items-center justify-center
+                "
+                >
+                  {
+                    notifications.filter(
+                      notification =>
+                        !notification.read
+                    ).length
+                  }
+                </span>
+
+              )
+            }
+
+          </button>
+
+          {notificationsOpen && (
+
+            <div
+              className="
+        absolute
+        top-14
+        right-0
+        w-80
+        rounded-2xl
+        bg-white dark:bg-[#0f172a]
+        border border-black/10 dark:border-white/10
+        shadow-2xl
+        overflow-hidden
+        z-50
+      "
+            >
+
+              <div className="p-4 border-b border-black/10 dark:border-white/10">
+
+                <h2 className="font-bold text-lg">
+
+                  Notifications
+
+                </h2>
+
+              </div>
+
+              <div>
+
+                {notifications.map(
+                  (notification, index) => (
+
+                    <div
+                      key={notification.id}
+                      className="
+                px-4 py-3
+                border-b border-black/5 dark:border-white/5
+                text-sm
+              "
+                    >
+
+                      <div className="font-medium">
+
+                        {notification.title}
+
+                      </div>
+
+                      <div className="text-slate-400 text-xs mt-1">
+
+                        {notification.message}
+
+                      </div>
+
+                    </div>
+
+                  )
+                )}
+
+              </div>
+
+              <Link
+                to="/notifications"
+                onClick={() =>
+                  setNotificationsOpen(
+                    false
+                  )
+                }
+                className="
+          block
+          text-center
+          p-4
+          text-cyan-500
+          hover:bg-black/5
+          dark:hover:bg-white/5
+          font-medium
+        "
+              >
+
+                View All Notifications
+
+              </Link>
+
+            </div>
+
+          )}
+
+        </div>
 
         {children}
 
