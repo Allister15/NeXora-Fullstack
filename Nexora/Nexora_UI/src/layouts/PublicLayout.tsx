@@ -34,10 +34,10 @@ export default function PublicLayout({
 
   return (
 
-    <div className="min-h-screen bg-[#f4f6f8] dark:bg-[#0b1120] text-black dark:text-white relative overflow-hidden transition-all duration-300">
+    <div className="min-h-screen bg-[#f4f6f8] dark:bg-[#0b1120] text-black dark:text-white relative transition-all duration-300">
 
       {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-40 pointer-events-none">
+      <div className="absolute inset-0 opacity-40 pointer-events-none overflow-hidden">
 
         <div className="absolute top-0 left-0 w-[500px] h-[500px] rotate-45 bg-gradient-to-br from-gray-200 dark:from-slate-800 to-transparent" />
 
@@ -71,13 +71,6 @@ export default function PublicLayout({
 
           {/* Nav Links */}
           <nav className="hidden md:flex items-center gap-8 text-lg font-semibold">
-
-            <Link
-              to="/about"
-              className="hover:text-[#1e3a8a] dark:hover:text-cyan-400 transition-all"
-            >
-              ABOUT US
-            </Link>
 
             <button
               onClick={() => setShowRegister(true)}
