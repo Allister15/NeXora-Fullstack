@@ -12,6 +12,9 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
+// Concrete AIProvider that talks to the OpenRouter HTTP API. Translates our
+// neutral ChatRequest into OpenRouter's payload and maps any failure to a clean
+// AIUnavailableException (→ 503), so the rest of the app never sees HTTP details.
 @Component
 public class OpenRouterAdapter implements AIProvider {
 

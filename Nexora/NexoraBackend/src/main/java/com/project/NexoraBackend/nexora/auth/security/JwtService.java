@@ -13,25 +13,31 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
+// Creates and parses the signed JWTs. Access tokens carry the user id, email and
+// role; refresh tokens carry a token id (jti) used to revoke them server-side.
 @Service
 public class JwtService {
 
 	private final JwtProperties jwtProperties;
 	private final SecretKey secretKey;
 
+	// Derives the HMAC signing key from the configured secret.
 	public JwtService(JwtProperties jwtProperties) {
 		this.jwtProperties = jwtProperties;
 		this.secretKey = Keys.hmacShaKeyFor(jwtProperties.secret().getBytes(StandardCharsets.UTF_8));
 	}
 
+	// Short-lived token used on every authenticated request; includes the role claim.
 	public String generateAccessToken(UUID userId, String email, Role role) {
 		return buildToken(userId, email, role, JwtTokenType.ACCESS, jwtProperties.accessTokenExpirationMs(), null);
 	}
 
+	// Long-lived token used only to obtain new access tokens; tagged with a token id.
 	public String generateRefreshToken(UUID userId, String email, UUID tokenId) {
 		return buildToken(userId, email, null, JwtTokenType.REFRESH, jwtProperties.refreshTokenExpirationMs(), tokenId);
 	}
 
+	// Reads the refresh token's id (jti) — the key used to look it up and revoke it.
 	public UUID extractTokenId(String token) {
 		String tokenId = parseClaims(token).getId();
 		if (tokenId == null || tokenId.isBlank()) {
@@ -56,6 +62,8 @@ public class JwtService {
 		return Role.valueOf(role);
 	}
 
+	// True only if the signature verifies, the token hasn't expired, and its
+	// "type" matches what's expected (ACCESS vs REFRESH).
 	public boolean isTokenValid(String token, JwtTokenType expectedType) {
 		try {
 			Claims claims = parseClaims(token);
@@ -68,6 +76,8 @@ public class JwtService {
 		}
 	}
 
+	// Same check as isTokenValid but throws when invalid (for call sites that
+	// must fail loudly, e.g. refresh/logout).
 	public void validateToken(String token, JwtTokenType expectedType) {
 		if (!isTokenValid(token, expectedType)) {
 			throw new UnauthorizedException("Invalid or expired token");

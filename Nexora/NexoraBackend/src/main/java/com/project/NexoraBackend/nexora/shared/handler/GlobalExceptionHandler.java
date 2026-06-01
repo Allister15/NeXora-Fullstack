@@ -17,11 +17,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.List;
 
+// Centralized error handling for every controller. @RestControllerAdvice catches
+// exceptions thrown anywhere in the request and converts them into a consistent
+// ApiErrorResponse body with the right HTTP status, so controllers never try/catch.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+	// Handles all domain exceptions (the NexoraException hierarchy); maps the
+	// exception's errorCode to an HTTP status via resolveStatus().
 	@ExceptionHandler(NexoraException.class)
 	public ResponseEntity<ApiErrorResponse> handleNexoraException(
 			NexoraException ex,
@@ -31,6 +36,8 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(status).body(buildError(status, ex.getMessage(), ex.getErrorCode(), request, null));
 	}
 
+	// Triggered when @Valid request-body validation fails; returns 400 with the
+	// list of field-level errors.
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiErrorResponse> handleValidation(
 			MethodArgumentNotValidException ex,
@@ -67,6 +74,8 @@ public class GlobalExceptionHandler {
 		);
 	}
 
+	// Safety net for anything unanticipated: logs the stack trace and returns a
+	// generic 500 (without leaking internal details to the client).
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
@@ -75,6 +84,8 @@ public class GlobalExceptionHandler {
 		);
 	}
 
+	// Maps each domain error code to the HTTP status it should produce. Adding a
+	// new error code here is how new exception types get their status (Open/Closed).
 	private HttpStatus resolveStatus(NexoraException ex) {
 		return switch (ex.getErrorCode()) {
 			case "RESOURCE_NOT_FOUND", "PRODUCT_NOT_FOUND" -> HttpStatus.NOT_FOUND;

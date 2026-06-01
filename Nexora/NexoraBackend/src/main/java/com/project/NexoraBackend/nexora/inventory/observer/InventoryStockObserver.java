@@ -9,6 +9,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+// Observer (via Spring events): reacts to a sale without the sales code knowing
+// about inventory. Decrements stock and, if it drops too low, raises a follow-up
+// low-stock event that the notifications module listens for.
 @Component
 @RequiredArgsConstructor
 public class InventoryStockObserver {
@@ -16,6 +19,7 @@ public class InventoryStockObserver {
 	private final ProductRepository productRepository;
 	private final ApplicationEventPublisher eventPublisher;
 
+	// Runs whenever a sale is recorded: reduce stock, then signal low stock if needed.
 	@EventListener
 	public void onSaleRecorded(SaleRecordedEvent event) {
 		Product product = event.product();

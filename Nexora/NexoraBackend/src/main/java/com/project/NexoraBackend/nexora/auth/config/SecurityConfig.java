@@ -22,6 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+// Central Spring Security setup: which routes are public, how requests are
+// authenticated (stateless JWT), CORS, and the password encoder.
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -37,6 +39,7 @@ public class SecurityConfig {
 		this.allowedOrigins = List.of(allowedOrigins.split(","));
 	}
 
+	// Routes reachable without a token: auth endpoints, health, and API docs.
 	private static final String[] PUBLIC_ENDPOINTS = {
 			"/api/v1/health",
 			"/api/v1/auth/register",
@@ -52,6 +55,10 @@ public class SecurityConfig {
 			"/swagger-ui/**"
 	};
 
+	// The security rules: CSRF off (token-based, not cookies), no server sessions
+	// (STATELESS — every request re-authenticates via JWT), public endpoints open,
+	// /admin/** restricted to ADMIN, everything else requires a valid token. The
+	// JWT filter runs before the username/password filter to set the principal.
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
@@ -80,6 +87,7 @@ public class SecurityConfig {
 		return source;
 	}
 
+	// BCrypt is the hashing algorithm used to store and verify passwords.
 	@Bean
 	PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
