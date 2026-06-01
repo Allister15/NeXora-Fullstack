@@ -15,6 +15,9 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+// One recorded sale (table "transactions"). Stores revenue and profit as snapshots
+// at sale time so later price/cost changes don't rewrite history. Links to the
+// product and user via non-null foreign keys.
 @Entity
 @Table(name = "transactions", indexes = {
 		@Index(name = "idx_transactions_user_id", columnList = "user_id")
@@ -45,6 +48,7 @@ public class SaleTransaction extends BaseEntity {
 	private LocalDate date;
 
 
+	// Profit = (selling price − cost price) × quantity.
 	public static BigDecimal calculateProfit(BigDecimal sellingPrice, BigDecimal costPrice, int quantity) {
 		return sellingPrice.subtract(costPrice).multiply(BigDecimal.valueOf(quantity));
 	}

@@ -7,11 +7,15 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
+// Observer end of the chain: when inventory reports low stock, create a
+// notification for the owner. Kept separate from inventory so each module stays
+// focused (sales → inventory → notifications, all decoupled via events).
 @RequiredArgsConstructor
 public class LowStockNotificationListener {
 
 	private final NotificationService notificationService;
 
+	// Fires on a LowStockDetectedEvent and records a low-stock notification.
 	@EventListener
 	public void onLowStockDetected(LowStockDetectedEvent event) {
 		notificationService.createLowStockNotification(

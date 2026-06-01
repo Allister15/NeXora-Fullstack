@@ -19,12 +19,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+// Serves the cached leaderboard and rebuilds it. The actual scoring formula is
+// pluggable via LeaderboardScoringStrategy (Strategy pattern), so the ranking
+// rule can change without touching this class.
 @Service
 @RequiredArgsConstructor
 public class LeaderboardServiceImpl implements LeaderboardService {
 
 	private final LeaderboardEntryRepository leaderboardEntryRepository;
 	private final UserRepository userRepository;
+	// Injected strategy decides each user's score (daily vs monthly net profit).
 	private final LeaderboardScoringStrategy scoringStrategy;
 
 	@Override
@@ -44,6 +48,8 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 				.orElse(null);
 	}
 
+	// Recompute everyone's score for the strategy's window, sort highest-first,
+	// and write rank+score back into the cache table. Called by the scheduler.
 	@Override
 	@Transactional
 	public void rebuildLeaderboard() {
@@ -63,6 +69,7 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 		}
 	}
 
+	// Update the user's existing leaderboard row, or create one if it's their first time.
 	private void upsertEntry(User user, BigDecimal score, int rank) {
 		leaderboardEntryRepository.findByUser_Id(user.getId()).ifPresentOrElse(
 				entry -> {

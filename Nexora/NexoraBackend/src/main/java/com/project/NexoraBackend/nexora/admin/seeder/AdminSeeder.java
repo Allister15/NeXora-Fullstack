@@ -14,6 +14,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Locale;
 
+// Runs once at startup (CommandLineRunner) to create the admin accounts defined
+// in config, so there's always an ADMIN to log in with. Idempotent — skips
+// accounts that already exist.
 @Component
 @RequiredArgsConstructor
 @EnableConfigurationProperties(AdminSeedProperties.class)
@@ -26,6 +29,7 @@ public class AdminSeeder implements CommandLineRunner {
 	private final PasswordEncoder passwordEncoder;
 	private final AdminSeedProperties adminSeedProperties;
 
+	// Called automatically after the app boots; seeds each configured admin.
 	@Override
 	public void run(String... args) {
 		List<AdminSeedProperties.Account> accounts = adminSeedProperties.accounts();
@@ -38,6 +42,7 @@ public class AdminSeeder implements CommandLineRunner {
 		}
 	}
 
+	// Create one admin if it doesn't already exist (password is BCrypt-hashed).
 	private void seedAdmin(AdminSeedProperties.Account account) {
 		if (account.email() == null || account.password() == null) {
 			log.warn("Skipping admin seed entry with missing email or password");

@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
+// Admin-only user management (SecurityConfig restricts /admin/** to ADMIN).
+// Lists users and moderates accounts: suspend, reactivate, ban, unban, soft-delete.
 @RestController
 @RequestMapping("/api/v1/admin/users")
 @RequiredArgsConstructor

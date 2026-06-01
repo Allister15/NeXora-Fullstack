@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
+// Admin-only moderation endpoints: run a suspicious-activity scan on a user and
+// read their recorded activity-log history.
 @RestController
 @RequestMapping("/api/v1/admin/users")
 @RequiredArgsConstructor

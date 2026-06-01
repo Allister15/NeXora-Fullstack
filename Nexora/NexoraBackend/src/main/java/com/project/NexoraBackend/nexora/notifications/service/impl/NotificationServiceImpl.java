@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+// Creates and serves in-app notifications. createLowStockNotification is called
+// by the low-stock event listener; list/markAsRead are used by the bell UI.
 @Service
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
@@ -24,6 +26,7 @@ public class NotificationServiceImpl implements NotificationService {
 	private final NotificationMapper notificationMapper;
 	private final SecurityContextHelper securityContextHelper;
 
+	// Build and store a low-stock notification for the given user/product.
 	@Override
 	@Transactional
 	public NotificationResponse createLowStockNotification(UUID userId, String productName, int quantity, int threshold) {

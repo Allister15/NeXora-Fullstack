@@ -16,6 +16,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+// A product in a user's inventory. Owns its own rules — stock changes and pricing
+// are done through behavior methods (reduceStock/increaseStock/updateDetails) that
+// validate input, so the object can't be put into an invalid state via setters.
 @Entity
 @Table(name = "products", indexes = {
 		@Index(name = "idx_products_sku", columnList = "sku"),
@@ -74,6 +77,7 @@ public class Product extends BaseEntity {
 		this.description = description;
 	}
 
+	// Decrease stock on a sale; rejects bad amounts and prevents overselling.
 	public void reduceStock(int amount) {
 		if (amount <= 0) {
 			throw new BusinessRuleException("Stock reduction amount must be positive");
@@ -84,6 +88,7 @@ public class Product extends BaseEntity {
 		quantity -= amount;
 	}
 
+	// Increase stock on a restock.
 	public void increaseStock(int amount) {
 		if (amount <= 0) {
 			throw new BusinessRuleException("Stock increase amount must be positive");
@@ -91,10 +96,12 @@ public class Product extends BaseEntity {
 		quantity += amount;
 	}
 
+	// True when stock has dropped below the configured threshold (triggers a notification).
 	public boolean isLowStock() {
 		return quantity < minimumThreshold;
 	}
 
+	// Value of stock on hand = cost price × quantity (used by the dashboard).
 	public BigDecimal calculateInventoryValue() {
 		return costPrice.multiply(BigDecimal.valueOf(quantity));
 	}

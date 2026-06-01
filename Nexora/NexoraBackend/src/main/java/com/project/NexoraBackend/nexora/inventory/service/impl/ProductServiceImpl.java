@@ -21,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+// Inventory business logic. Every operation is scoped to the current user, SKUs
+// are unique per user, and the Product entity enforces its own pricing/stock rules.
 @Service
 @RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
@@ -47,6 +49,7 @@ public class ProductServiceImpl implements ProductService {
 		return productMapper.toResponse(product);
 	}
 
+	// Create a product after rejecting a SKU already used by this user.
 	@Override
 	@Transactional
 	public ProductResponse createProduct(ProductRequest request) {
@@ -100,6 +103,7 @@ public class ProductServiceImpl implements ProductService {
 		return productMapper.toResponse(product);
 	}
 
+	// Add stock; the entity's increaseStock() rejects non-positive amounts.
 	@Override
 	@Transactional
 	public ProductResponse restockProduct(UUID productId, int quantity) {
@@ -108,6 +112,8 @@ public class ProductServiceImpl implements ProductService {
 		return productMapper.toResponse(product);
 	}
 
+	// Delete a product, but block it if any sale references it so transaction
+	// history (and the FK) stays intact — returns a clean 409 instead.
 	@Override
 	@Transactional
 	public void deleteProduct(UUID productId) {
@@ -120,12 +126,15 @@ public class ProductServiceImpl implements ProductService {
 		productRepository.delete(product);
 	}
 
+	// Loads a product only if it belongs to the current user (prevents one user
+	// from touching another's products); otherwise 404.
 	private Product findOwnedProduct(UUID productId) {
 		UUID userId = securityContextHelper.getCurrentUserId();
 		return productRepository.findByIdAndUser_Id(productId, userId)
 				.orElseThrow(() -> new ProductNotFoundException(productId));
 	}
 
+	// SKUs are stored normalized (trimmed + upper-case) for consistent uniqueness.
 	private String normalizeSku(String sku) {
 		return sku.trim().toUpperCase();
 	}

@@ -17,17 +17,20 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+// Endpoints for recording and listing the current user's sales.
 @RequestMapping("/api/v1/sales")
 @RequiredArgsConstructor
 public class SaleController {
 
 	private final SaleService saleService;
 
+	// List the user's sales (newest first).
 	@GetMapping
 	public ApiResponse<List<SaleResponse>> listSales() {
 		return ApiResponse.ok(saleService.listSales());
 	}
 
+	// Record a sale (201). Triggers stock decrement + low-stock checks via events.
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<SaleResponse> recordSale(@Valid @RequestBody CreateSaleRequest request) {

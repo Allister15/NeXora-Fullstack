@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.YearMonth;
 
+// Read-only analytics endpoints. Each one aggregates the current user's sales,
+// expenses, and inventory into a different view for the dashboard UI.
 @RestController
 @RequestMapping("/api/v1/dashboard")
 @RequiredArgsConstructor
@@ -22,11 +24,13 @@ public class DashboardController {
 
 	private final DashboardService dashboardService;
 
+	// Headline totals + monthly revenue / expense-by-category / net-profit series.
 	@GetMapping
 	public ApiResponse<DashboardResponse> getDashboard() {
 		return ApiResponse.ok(dashboardService.getDashboard());
 	}
 
+	// Side-by-side comparison of two months (yyyy-MM) with the delta between them.
 	@GetMapping("/compare")
 	public ApiResponse<MonthComparisonResponse> compareMonths(
 			@RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth monthA,
@@ -35,11 +39,13 @@ public class DashboardController {
 		return ApiResponse.ok(dashboardService.compareMonths(monthA, monthB));
 	}
 
+	// Today / this-week / this-month revenue and net-profit cards.
 	@GetMapping("/periods")
 	public ApiResponse<PeriodSummaryResponse> getPeriodSummary() {
 		return ApiResponse.ok(dashboardService.getPeriodSummary());
 	}
 
+	// Daily/weekly/monthly time-series for the trend line graph.
 	@GetMapping("/trends")
 	public ApiResponse<MetricTrendsResponse> getTrends() {
 		return ApiResponse.ok(dashboardService.getTrends());

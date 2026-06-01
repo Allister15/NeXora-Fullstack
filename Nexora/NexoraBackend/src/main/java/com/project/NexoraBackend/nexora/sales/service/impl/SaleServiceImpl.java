@@ -24,6 +24,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+// Records sales and computes their revenue/profit. After saving, it publishes a
+// SaleRecordedEvent so inventory and notifications can react independently.
 @Service
 @RequiredArgsConstructor
 public class SaleServiceImpl implements SaleService {
@@ -44,6 +46,8 @@ public class SaleServiceImpl implements SaleService {
 				.toList();
 	}
 
+	// Validate the product/stock, compute revenue & profit, persist the sale, then
+	// publish the event that drives stock reduction and low-stock notifications.
 	@Override
 	@Transactional
 	public SaleResponse recordSale(CreateSaleRequest request) {
@@ -80,6 +84,7 @@ public class SaleServiceImpl implements SaleService {
 		return saleMapper.toResponse(savedSale, request.sellingPrice());
 	}
 
+	// Back-calculates the per-unit price from stored revenue ÷ quantity for display.
 	private BigDecimal unitSellingPrice(SaleTransaction sale) {
 		if (sale.getQuantity() == 0) {
 			return BigDecimal.ZERO;

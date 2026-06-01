@@ -8,11 +8,14 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+// Stateless profit calculator: revenue = price×units, totalCost = cost×units +
+// fixed expenses, netProfit = revenue − totalCost, plus the unit margin percent.
 @Service
 public class ProfitSimulatorServiceImpl implements ProfitSimulatorService {
 
 	private static final int SCALE = 2;
 
+	// Runs the what-if calculation and rounds money values to 2 decimals.
 	@Override
 	public ProfitSimulationResponse simulate(ProfitSimulationRequest request) {
 		BigDecimal units = BigDecimal.valueOf(request.unitsSold());

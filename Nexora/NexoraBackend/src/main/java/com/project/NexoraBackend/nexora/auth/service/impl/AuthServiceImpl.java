@@ -33,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 import java.util.UUID;
 
+// Core authentication logic: registration, login, JWT token issuing/rotation,
+// logout, profile lookup, and the forgot/reset-password flow.
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -48,6 +50,8 @@ public class AuthServiceImpl implements AuthService {
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextHelper securityContextHelper;
 
+	// Reject duplicate emails, BCrypt-hash the password, save the new USER, and
+	// log them in by returning a fresh token pair.
 	@Override
 	@Transactional
 	public AuthResponse register(RegisterRequest request) {
@@ -68,6 +72,8 @@ public class AuthServiceImpl implements AuthService {
 		return buildAuthResponse(savedUser);
 	}
 
+	// Let Spring's AuthenticationManager verify the email/password (against the
+	// BCrypt hash), block banned/suspended/deleted accounts, then issue tokens.
 	@Override
 	@Transactional
 	public AuthResponse login(LoginRequest request) {
@@ -85,6 +91,8 @@ public class AuthServiceImpl implements AuthService {
 		return buildAuthResponse(user);
 	}
 
+	// Validate the refresh JWT and its stored record, revoke the old one, and
+	// issue a brand-new pair (refresh-token rotation prevents replay).
 	@Override
 	@Transactional
 	public AuthResponse refresh(String refreshTokenValue) {
@@ -139,6 +147,8 @@ public class AuthServiceImpl implements AuthService {
 						"If an account exists for that email, a reset link has been sent", null));
 	}
 
+	// Consume the one-time reset token, set the new hashed password, and revoke
+	// every existing refresh token so old sessions can't continue.
 	@Override
 	@Transactional
 	public void resetPassword(ResetPasswordRequest request) {
@@ -148,6 +158,7 @@ public class AuthServiceImpl implements AuthService {
 		refreshTokenService.revokeAllForUser(user.getId());
 	}
 
+	// Guard used by login/refresh: block banned, suspended, or deleted accounts.
 	private void ensureAccountUsable(User user) {
 		if (user.isBanned()) {
 			throw new AccountBannedException();
@@ -157,6 +168,8 @@ public class AuthServiceImpl implements AuthService {
 		}
 	}
 
+	// Builds the access + refresh JWTs (access carries the role claim) and
+	// persists the refresh-token record before returning them with the user DTO.
 	private AuthResponse buildAuthResponse(User user) {
 		UUID refreshTokenId = UUID.randomUUID();
 		String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail(), user.getRole());

@@ -18,16 +18,19 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/expenses")
+// Endpoints to list and record the current user's business expenses.
 @RequiredArgsConstructor
 public class ExpenseController {
 
 	private final ExpenseService expenseService;
 
+	// List the user's expenses (newest first).
 	@GetMapping
 	public ApiResponse<List<ExpenseResponse>> listExpenses() {
 		return ApiResponse.ok(expenseService.listExpenses());
 	}
 
+	// Record a new expense (201).
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<ExpenseResponse> createExpense(@Valid @RequestBody ExpenseRequest request) {
