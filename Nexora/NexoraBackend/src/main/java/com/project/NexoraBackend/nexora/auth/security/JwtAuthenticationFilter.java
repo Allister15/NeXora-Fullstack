@@ -16,6 +16,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+// Runs once per request before the controllers. If a valid "Bearer" access token
+// is present, it loads the user and puts an authenticated principal into Spring
+// Security's context; otherwise the request proceeds unauthenticated.
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -31,18 +34,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	) throws ServletException, IOException {
 		String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
+		// No Bearer header → not an authenticated call; let the chain continue.
 		if (authHeader == null || !authHeader.startsWith("Bearer ")) {
 			filterChain.doFilter(request, response);
 			return;
 		}
 
-		String token = authHeader.substring(7);
+		String token = authHeader.substring(7); // strip "Bearer "
 
+		// Validate the access token and load the user, but skip if already authenticated.
 		if (jwtService.isTokenValid(token, JwtTokenType.ACCESS)
 				&& SecurityContextHolder.getContext().getAuthentication() == null) {
 			String email = jwtService.extractEmail(token);
 			UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
+			// Reject if the account is disabled or the token's id/role no longer
+			// match the current DB record (e.g. role changed after issuing).
 			if (!userDetails.isEnabled() || !tokenMatchesAccount(token, userDetails)) {
 				filterChain.doFilter(request, response);
 				return;

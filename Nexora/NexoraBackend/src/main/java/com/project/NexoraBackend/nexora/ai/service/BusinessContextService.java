@@ -7,12 +7,16 @@ import org.springframework.stereotype.Service;
 
 import java.util.stream.Collectors;
 
+// Builds a "system" message containing the current user's live dashboard figures,
+// so the AI can answer questions about their real revenue/expenses/inventory
+// instead of asking them to paste data.
 @Service
 @RequiredArgsConstructor
 public class BusinessContextService {
 
 	private final DashboardService dashboardService;
 
+	// Pull the user's dashboard summary and format it as a context prompt (empty if none).
 	public String buildBusinessContext() {
 		DashboardResponse dashboard = dashboardService.getDashboard();
 		if (dashboard == null || dashboard.summary() == null) {

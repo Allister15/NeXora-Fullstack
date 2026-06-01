@@ -36,6 +36,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+// Builds every dashboard view by loading the user's sales/expenses/products and
+// aggregating them in memory (totals, monthly series, period summaries, trends).
+// Private helpers (bucketByDate, sumRange, etc.) keep the aggregation DRY.
 @Service
 @RequiredArgsConstructor
 public class DashboardServiceImpl implements DashboardService {
@@ -111,6 +114,8 @@ public class DashboardServiceImpl implements DashboardService {
 		return new MonthComparisonResponse(a, b, delta);
 	}
 
+	// Computes today / this-week (Mon-start) / this-month revenue and net profit
+	// by bucketing the user's sales and expenses by date and summing each window.
 	@Override
 	@Transactional(readOnly = true)
 	public PeriodSummaryResponse getPeriodSummary() {
@@ -213,6 +218,8 @@ public class DashboardServiceImpl implements DashboardService {
 		return total;
 	}
 
+	// Groups a list (sales or expenses) into a date → summed-value map, the common
+	// building block for the period and trend calculations.
 	private <T> Map<LocalDate, BigDecimal> bucketByDate(
 			List<T> items,
 			Function<T, LocalDate> dateFn,

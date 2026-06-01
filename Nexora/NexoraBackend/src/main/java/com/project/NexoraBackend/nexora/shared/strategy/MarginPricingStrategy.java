@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Component
+// Margin-based pricing: sellingPrice = cost / (1 - marginRate). Validates that
+// cost > 0 and margin is in [0, 1). The concrete PricingStrategy used by the app.
 public class MarginPricingStrategy implements PricingStrategy {
 
 	private static final int SCALE = 4;

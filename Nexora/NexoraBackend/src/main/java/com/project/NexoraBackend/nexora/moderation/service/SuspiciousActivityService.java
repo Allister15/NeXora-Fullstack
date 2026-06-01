@@ -20,16 +20,21 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
+// Fraud/abuse detection over a user's sales. Each detector returns a flag with a
+// severity; analyze() runs them all and persists every flag as a log entry.
 @Service
 @RequiredArgsConstructor
 public class SuspiciousActivityService {
 
+	// > 100 sales in a single minute looks like scripted spam.
 	private static final int SPAM_TRANSACTIONS_PER_MINUTE = 100;
+	// A day with > 10× the previous day's revenue is treated as an abnormal spike.
 	private static final BigDecimal REVENUE_SPIKE_MULTIPLIER = BigDecimal.valueOf(10);
 
 	private final SaleTransactionRepository saleTransactionRepository;
 	private final SuspiciousActivityLogRepository suspiciousActivityLogRepository;
 
+	// HIGH: too many sales recorded within the same minute (bot-like behavior).
 	@Transactional(readOnly = true)
 	public SuspicionResult detectSpam(UUID userId) {
 		Map<Instant, Long> perMinute = new java.util.HashMap<>();
@@ -47,6 +52,7 @@ public class SuspiciousActivityService {
 		return SuspicionResult.clear();
 	}
 
+	// MEDIUM: a sale with a non-positive quantity or a product with negative stock.
 	@Transactional(readOnly = true)
 	public SuspicionResult detectInventoryAnomalies(UUID userId) {
 		for (SaleTransaction sale : sales(userId)) {
@@ -58,6 +64,7 @@ public class SuspiciousActivityService {
 		return SuspicionResult.clear();
 	}
 
+	// HIGH: a day whose total revenue is more than 10× the previous active day.
 	@Transactional(readOnly = true)
 	public SuspicionResult detectAbnormalRevenue(UUID userId) {
 		Map<LocalDate, BigDecimal> dailyRevenue = new TreeMap<>();
@@ -77,6 +84,7 @@ public class SuspiciousActivityService {
 		return SuspicionResult.clear();
 	}
 
+	// MEDIUM: two or more sales sharing product + revenue + date (likely duplicates).
 	@Transactional(readOnly = true)
 	public SuspicionResult detectDuplicateTransactions(UUID userId) {
 		Map<String, Long> fingerprints = new java.util.HashMap<>();
@@ -89,6 +97,8 @@ public class SuspiciousActivityService {
 		return SuspicionResult.clear();
 	}
 
+	// Runs every detector, persists each flag to the activity log, and returns the
+	// flagged results (empty list means the user looks clean).
 	@Transactional
 	public List<SuspicionResult> analyze(UUID userId) {
 		List<SuspicionResult> flags = new ArrayList<>();
@@ -106,6 +116,7 @@ public class SuspiciousActivityService {
 		return flags;
 	}
 
+	// All of the user's sales — the data every detector scans.
 	private List<SaleTransaction> sales(UUID userId) {
 		return saleTransactionRepository.findAllByUser_Id(userId);
 	}

@@ -4,6 +4,8 @@ import com.project.NexoraBackend.nexora.ai.config.AIIdentityProperties;
 import org.springframework.stereotype.Service;
 
 
+// Produces the "system" prompt that fixes the assistant's name/persona ("Nova").
+// Sent at the start of every conversation so the AI stays in character.
 @Service
 public class AIIdentityService {
 
@@ -14,6 +16,7 @@ public class AIIdentityService {
 	}
 
 
+	// Builds the identity/persona system message from configured name and role.
 	public String buildSystemPrompt() {
 		String name = properties.name();
 		String role = properties.role();

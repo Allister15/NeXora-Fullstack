@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+// HTTP entry point for authentication. These endpoints are public (see SecurityConfig);
+// the controller only validates input and delegates all logic to AuthService.
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -27,39 +29,46 @@ public class AuthController {
 
 	private final AuthService authService;
 
+	// Create a new account and immediately return access + refresh tokens (201 Created).
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
 		return ApiResponse.ok("Registration successful", authService.register(request));
 	}
 
+	// Verify credentials and issue a fresh token pair.
 	@PostMapping("/login")
 	public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
 		return ApiResponse.ok("Login successful", authService.login(request));
 	}
 
+	// Exchange a valid refresh token for a new token pair (rotates the refresh token).
 	@PostMapping("/refresh")
 	public ApiResponse<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
 		return ApiResponse.ok("Token refreshed", authService.refresh(request.refreshToken()));
 	}
 
+	// Revoke the given refresh token server-side so it can't be reused.
 	@PostMapping("/logout")
 	public ApiResponse<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
 		authService.logout(request.refreshToken());
 		return ApiResponse.ok("Logout successful", null);
 	}
 
+	// Return the currently authenticated user's profile (read from the JWT principal).
 	@GetMapping("/profile")
 	public ApiResponse<UserResponse> profile() {
 		return ApiResponse.ok(authService.getProfile());
 	}
 
+	// Start the password-reset flow: generates a reset token/link and emails it.
 	@PostMapping("/forgot-password")
 	public ApiResponse<ForgotPasswordResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
 		ForgotPasswordResponse response = authService.forgotPassword(request);
 		return ApiResponse.ok(response.message(), response);
 	}
 
+	// Complete the reset: validate the token and set the new password.
 	@PostMapping("/reset-password")
 	public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
 		authService.resetPassword(request);

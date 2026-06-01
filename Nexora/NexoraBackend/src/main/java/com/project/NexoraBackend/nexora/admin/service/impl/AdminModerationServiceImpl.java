@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+// Admin-facing moderation: triggers a fraud/abuse scan and reads the saved logs.
+// The detection rules themselves live in SuspiciousActivityService.
 @Service
 @RequiredArgsConstructor
 public class AdminModerationServiceImpl implements AdminModerationService {
@@ -27,6 +29,7 @@ public class AdminModerationServiceImpl implements AdminModerationService {
 	private final SuspiciousActivityService suspiciousActivityService;
 	private final SuspiciousActivityLogRepository suspiciousActivityLogRepository;
 
+	// Run all suspicious-activity checks on the target user and return any flags.
 	@Override
 	@Transactional
 	public List<SuspicionResult> scanUser(UUID userId) {

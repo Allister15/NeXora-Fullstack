@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+// Admin user-management logic. Every method re-checks the caller is an ADMIN
+// (defense in depth on top of SecurityConfig) and protects ADMIN accounts from
+// being suspended/banned/deleted. State changes use the User entity's methods.
 @Service
 @RequiredArgsConstructor
 public class AdminUserServiceImpl implements AdminUserService {
@@ -103,12 +106,14 @@ public class AdminUserServiceImpl implements AdminUserService {
 		return toResponse(userRepository.save(user));
 	}
 
+	// Reject the call unless the current user is an ADMIN.
 	private void requireAdmin() {
 		if (securityContextHelper.getCurrentRole() != Role.ADMIN) {
 			throw new UnauthorizedAdminAccessException();
 		}
 	}
 
+	// Prevent destructive actions (suspend/ban/delete) against other admin accounts.
 	private void protectAdminAccount(User user) {
 		if (user.getRole() == Role.ADMIN) {
 			throw new ProtectedAdminAccountException();

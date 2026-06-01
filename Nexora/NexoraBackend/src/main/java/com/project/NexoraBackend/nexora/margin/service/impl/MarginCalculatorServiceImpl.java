@@ -7,6 +7,8 @@ import com.project.NexoraBackend.nexora.shared.strategy.PricingStrategy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+// Thin service that delegates the actual math to the injected PricingStrategy,
+// then echoes the inputs plus the resulting suggested selling price.
 @Service
 @RequiredArgsConstructor
 public class MarginCalculatorServiceImpl implements MarginCalculatorService {

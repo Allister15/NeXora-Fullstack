@@ -28,9 +28,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+// Orchestrates an AI chat turn: persists the conversation, builds the prompt
+// (identity + the user's live business context + prior messages), calls the
+// provider, and stores the reply. The provider itself is abstracted (Adapter).
 @RequiredArgsConstructor
 public class AIServiceImpl implements AIService {
 
+	// The pluggable AI backend (OpenRouter today) behind a neutral interface.
 	private final AIProvider aiProvider;
 	private final AIIdentityService aiIdentityService;
 	private final BusinessContextService businessContextService;
@@ -55,6 +59,8 @@ public class AIServiceImpl implements AIService {
 				.toList();
 	}
 
+	// Save the user's message, ask the AI provider with full context, then save
+	// and return the assistant's reply.
 	@Override
 	@Transactional
 	public ChatReplyResponse chat(ChatRequest request) {
