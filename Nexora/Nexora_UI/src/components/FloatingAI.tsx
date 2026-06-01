@@ -11,6 +11,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  SquarePen,
 } from "lucide-react"
 
 import {
@@ -27,6 +28,12 @@ type Message = {
   message: string
   timestamp: string
 }
+
+const SUGGESTED_PROMPTS = [
+  "How is my business doing this month?",
+  "How do I calculate my profit margin?",
+  "Tips to manage my inventory better",
+]
 
 export default function FloatingAI() {
 
@@ -108,14 +115,14 @@ export default function FloatingAI() {
 
   }, [messages])
 
-  async function handleSend() {
+  async function sendMessage(text: string) {
 
-    if (!input.trim()) return
+    if (!text.trim()) return
 
     const userMessage = {
       id: crypto.randomUUID(),
       sender: "USER",
-      message: input,
+      message: text,
       timestamp:
         new Date().toISOString(),
     }
@@ -125,11 +132,11 @@ export default function FloatingAI() {
       userMessage,
     ])
 
-    const currentInput = input
-
     setInput("")
 
     setLoading(true)
+
+    const currentInput = text
 
     try {
 
@@ -210,6 +217,17 @@ export default function FloatingAI() {
     setLoading(false)
   }
 
+  function handleSend() {
+    sendMessage(input)
+  }
+
+  function handleNewChat() {
+    localStorage.removeItem("aiSessionId")
+    setSessionId(null)
+    setMessages([])
+    setInput("")
+  }
+
   return (
 
     <>
@@ -218,11 +236,10 @@ export default function FloatingAI() {
       {open && (
 
         <div
-          className={`fixed bottom-24 right-6 z-[9998] ${
-            expanded
-              ? "w-[min(92vw,640px)] h-[min(85vh,760px)]"
-              : "w-[360px] h-[520px]"
-          } rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 transition-all duration-300`}
+          className={`fixed bottom-24 right-6 z-[9998] ${expanded
+            ? "w-[min(92vw,640px)] h-[min(85vh,760px)]"
+            : "w-[360px] h-[520px]"
+            } rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 transition-all duration-300`}
         >
 
           {/* Header */}
@@ -253,20 +270,31 @@ export default function FloatingAI() {
 
             </div>
 
-            {/* Expand / collapse toggle */}
-            <button
-              onClick={() => setExpanded(!expanded)}
-              title={expanded ? "Shrink panel" : "Expand panel"}
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
-            >
+            <div className="flex items-center gap-2">
 
-              {expanded ? (
-                <Minimize2 size={16} />
-              ) : (
-                <Maximize2 size={16} />
-              )}
+              {/* New chat */}
+              <button
+                onClick={handleNewChat}
+                title="New chat"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
+              >
+                <SquarePen size={16} />
+              </button>
 
-            </button>
+              {/* Expand / collapse toggle */}
+              <button
+                onClick={() => setExpanded(!expanded)}
+                title={expanded ? "Shrink panel" : "Expand panel"}
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
+              >
+                {expanded ? (
+                  <Minimize2 size={16} />
+                ) : (
+                  <Maximize2 size={16} />
+                )}
+              </button>
+
+            </div>
 
           </div>
 
@@ -275,12 +303,32 @@ export default function FloatingAI() {
 
             {messages.length === 0 && (
 
-              <div className="bg-cyan-500/10 border border-cyan-500/20 text-slate-700 dark:text-slate-200 rounded-2xl p-3 text-sm max-w-[85%]">
+              <div className="flex flex-col gap-3">
 
-                Hello 👋
-                <br />
-                I'm Nova.
-                Ask me about your business.
+                <div className="bg-cyan-500/10 border border-cyan-500/20 text-slate-700 dark:text-slate-200 rounded-2xl p-3 text-sm max-w-[85%]">
+
+                  Hello 👋
+                  <br />
+                  I'm Nova.
+                  Ask me about your business.
+
+                </div>
+
+                <div className="flex flex-col gap-2">
+
+                  {SUGGESTED_PROMPTS.map((prompt) => (
+
+                    <button
+                      key={prompt}
+                      onClick={() => sendMessage(prompt)}
+                      className="text-left text-xs px-3 py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/5 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/15 transition-all"
+                    >
+                      {prompt}
+                    </button>
+
+                  ))}
+
+                </div>
 
               </div>
             )}
