@@ -16,12 +16,16 @@ import {
   CalendarDays,
   CalendarRange,
   CalendarClock,
+  CalendarCheck2,
   LineChart as LineChartIcon,
 } from "lucide-react"
 
 import { toast } from "sonner"
 
-import { getTrends } from "../services/dashboardService"
+import {
+  getTrends,
+  getYearlyTrend,
+} from "../services/dashboardService"
 
 type TrendPoint = {
   label: string
@@ -33,14 +37,16 @@ type Trends = {
   daily: TrendPoint[]
   weekly: TrendPoint[]
   monthly: TrendPoint[]
+  yearly: TrendPoint[]
 }
 
-type Granularity = "daily" | "weekly" | "monthly"
+type Granularity = "daily" | "weekly" | "monthly" | "yearly"
 
 const UNIT: Record<Granularity, string> = {
   daily: "days",
   weekly: "weeks",
   monthly: "months",
+  yearly: "years",
 }
 
 function peso(value: number) {
@@ -111,9 +117,16 @@ export default function TrendChart() {
 
       try {
 
-        const result = await getTrends()
+        // Fetch base (daily/weekly/monthly) + yearly in parallel.
+        const [base, yearly] = await Promise.all([
+          getTrends(),
+          getYearlyTrend(),
+        ])
 
-        setTrends(result.data)
+        setTrends({
+          ...base.data,
+          yearly: yearly.data ?? [],
+        })
 
       } catch (err: any) {
 
@@ -156,6 +169,11 @@ export default function TrendChart() {
       key: "monthly" as const,
       label: "Monthly",
       icon: <CalendarClock size={16} />,
+    },
+    {
+      key: "yearly" as const,
+      label: "Yearly",
+      icon: <CalendarCheck2 size={16} />,
     },
   ]
 

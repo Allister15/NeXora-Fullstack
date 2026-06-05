@@ -7,12 +7,15 @@ import com.project.NexoraBackend.nexora.leaderboard.dto.LeaderboardEntryResponse
 import com.project.NexoraBackend.nexora.leaderboard.entity.LeaderboardEntry;
 import com.project.NexoraBackend.nexora.leaderboard.repository.LeaderboardEntryRepository;
 import com.project.NexoraBackend.nexora.leaderboard.service.LeaderboardService;
+import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardScope;
 import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardScoringStrategy;
+import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardStrategyRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -30,6 +33,14 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 	private final UserRepository userRepository;
 	// Injected strategy decides each user's score (daily vs monthly net profit).
 	private final LeaderboardScoringStrategy scoringStrategy;
+	// Used only by the scope-aware live-ranking methods (getTopByScope /
+	// getForUserByScope). The cron-driven rebuild path above keeps using the
+	// @Primary strategy injected directly, so its behavior is unchanged.
+	private final LeaderboardStrategyRegistry strategyRegistry;
+	// Business-zone clock — see BusinessTimeConfig. Used for every "today" the
+	// scoring strategies anchor their period windows on, so daily rankings roll
+	// over at user-local midnight rather than UTC midnight.
+	private final Clock clock;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -53,7 +64,7 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 	@Override
 	@Transactional
 	public void rebuildLeaderboard() {
-		LocalDate today = LocalDate.now();
+		LocalDate today = LocalDate.now(clock);
 		LocalDate periodStart = scoringStrategy.periodStart(today);
 		LocalDate periodEnd = scoringStrategy.periodEnd(today);
 
@@ -88,6 +99,61 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 				entry.getRank(),
 				resolveDisplayName(entry.getUser())
 		);
+	}
+
+	// Compute the ranking live for the requested scope. Does not touch the cache table.
+	@Override
+	@Transactional(readOnly = true)
+	public List<LeaderboardEntryResponse> getTopByScope(LeaderboardScope scope, int limit) {
+		List<ScopedRanking> ranked = rankForScope(scope);
+		int safeLimit = Math.max(1, limit);
+		return ranked.stream()
+				.limit(safeLimit)
+				.map(this::toDto)
+				.collect(Collectors.toList());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public LeaderboardEntryResponse getForUserByScope(UUID userId, LeaderboardScope scope) {
+		return rankForScope(scope).stream()
+				.filter(r -> r.user().getId().equals(userId))
+				.findFirst()
+				.map(this::toDto)
+				.orElse(null);
+	}
+
+	private List<ScopedRanking> rankForScope(LeaderboardScope scope) {
+		LeaderboardScoringStrategy strategy = strategyRegistry.resolve(scope);
+		LocalDate today = LocalDate.now(clock);
+		LocalDate start = strategy.periodStart(today);
+		LocalDate end = strategy.periodEnd(today);
+
+		List<ScoredUser> scored = userRepository.findAllByBannedFalseAndDeletedFalse().stream()
+				.filter(user -> user.getRole() == Role.USER)
+				.map(user -> new ScoredUser(user, strategy.calculateScore(user.getId(), start, end)))
+				.sorted(Comparator.comparing(ScoredUser::score).reversed())
+				.toList();
+
+		List<ScopedRanking> ranked = new java.util.ArrayList<>(scored.size());
+		int rank = 1;
+		for (ScoredUser s : scored) {
+			ranked.add(new ScopedRanking(s.user(), s.score(), rank++));
+		}
+		return ranked;
+	}
+
+	private LeaderboardEntryResponse toDto(ScopedRanking r) {
+		return new LeaderboardEntryResponse(
+				r.user().getId(),
+				r.user().getId(),
+				r.score(),
+				r.rank(),
+				resolveDisplayName(r.user())
+		);
+	}
+
+	private record ScopedRanking(User user, BigDecimal score, int rank) {
 	}
 
 	/**

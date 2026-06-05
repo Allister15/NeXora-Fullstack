@@ -16,6 +16,8 @@ import {
   getExpenses,
 } from "../services/expenseService"
 
+import { localISODate } from "../utils/localDate"
+
 export default function Expenses() {
 
   const [open, setOpen] =
@@ -73,10 +75,10 @@ export default function Expenses() {
           category,
           amount: Number(amount),
 
-          date:
-            new Date()
-              .toISOString()
-              .split("T")[0],
+          // Local calendar date — see utils/localDate.ts. Avoids the UTC-offset
+          // bug that would dump early-morning expenses into yesterday's bucket
+          // and break the "Today" net-profit card.
+          date: localISODate(),
 
           description,
         })

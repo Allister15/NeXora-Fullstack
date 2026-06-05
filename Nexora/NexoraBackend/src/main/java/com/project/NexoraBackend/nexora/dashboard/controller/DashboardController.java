@@ -2,9 +2,14 @@ package com.project.NexoraBackend.nexora.dashboard.controller;
 
 import lombok.RequiredArgsConstructor;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.CategorySlice;
+import com.project.NexoraBackend.nexora.dashboard.dto.MetricSeriesResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.MetricTrendsResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.MetricTrendsResponse.TrendPoint;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
+import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.shared.dto.ApiResponse;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -14,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.YearMonth;
+import java.util.List;
 
 // Read-only analytics endpoints. Each one aggregates the current user's sales,
 // expenses, and inventory into a different view for the dashboard UI.
@@ -49,6 +55,38 @@ public class DashboardController {
 	@GetMapping("/trends")
 	public ApiResponse<MetricTrendsResponse> getTrends() {
 		return ApiResponse.ok(dashboardService.getTrends());
+	}
+
+	// ---- Additive endpoints (OCP): each new feature is a new route, with no
+	// modification to the four endpoints above. ----------------------------------
+
+	@GetMapping("/periods/year")
+	public ApiResponse<PeriodMetrics> getYearlyPeriod() {
+		return ApiResponse.ok(dashboardService.getYearlyPeriod());
+	}
+
+	@GetMapping("/trends/yearly")
+	public ApiResponse<List<TrendPoint>> getYearlyTrend() {
+		return ApiResponse.ok(dashboardService.getYearlyTrend());
+	}
+
+	@GetMapping("/expenses/breakdown")
+	public ApiResponse<List<CategorySlice>> getExpenseBreakdown() {
+		return ApiResponse.ok(dashboardService.getExpenseBreakdown());
+	}
+
+	@GetMapping("/products/breakdown")
+	public ApiResponse<ProductBreakdownResponse> getProductBreakdown(
+			@RequestParam(defaultValue = "6") int topN
+	) {
+		return ApiResponse.ok(dashboardService.getProductBreakdown(topN));
+	}
+
+	@GetMapping("/revenue-profit-overview")
+	public ApiResponse<MetricSeriesResponse> getRevenueProfitOverview(
+			@RequestParam(defaultValue = "12") int months
+	) {
+		return ApiResponse.ok(dashboardService.getRevenueProfitOverview(months));
 	}
 
 }

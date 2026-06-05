@@ -5,21 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bcf7cc0e-6f09-4b09-863f-babb8419a0a6" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/public/Balanon.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/public/Cantela.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/public/Charles.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/public/Torrefranca.jpg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_6_1_2026_1_30_AM_[Changes]/shelved.patch" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_6_1_2026_1_30_AM__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/AIIdentityService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/AIIdentityService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/BusinessContextService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/ai/service/BusinessContextService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/test/java/com/project/NexoraBackend/nexora/ai/service/BusinessContextServiceTest.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/config/api.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/config/api.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Home.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/pages/Home.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -173,6 +159,9 @@
       <workItem from="1780641561214" duration="1523000" />
       <workItem from="1780650928767" duration="923000" />
       <workItem from="1780659128303" duration="52000" />
+      <workItem from="1780662426817" duration="1765000" />
+      <workItem from="1780671071259" duration="694000" />
+      <workItem from="1780675364670" duration="2908000" />
     </task>
     <servers />
   </component>

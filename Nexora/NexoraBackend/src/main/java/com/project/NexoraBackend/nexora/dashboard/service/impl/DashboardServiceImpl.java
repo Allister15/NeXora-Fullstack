@@ -5,6 +5,8 @@ import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.CategorySlice;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.ChartPoint;
 import com.project.NexoraBackend.nexora.dashboard.dto.DashboardResponse.Summary;
+import com.project.NexoraBackend.nexora.dashboard.dto.MetricSeriesResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.MetricSeriesResponse.MetricSeries;
 import com.project.NexoraBackend.nexora.dashboard.dto.MetricTrendsResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.MetricTrendsResponse.TrendPoint;
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
@@ -12,6 +14,8 @@ import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse.Mo
 import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse.MonthSummary;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
+import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse.ProductSlice;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.expenses.entity.Expense;
 import com.project.NexoraBackend.nexora.expenses.repository.ExpenseRepository;
@@ -24,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -47,6 +52,9 @@ public class DashboardServiceImpl implements DashboardService {
 	private final ExpenseRepository expenseRepository;
 	private final ProductRepository productRepository;
 	private final SecurityContextHelper securityContextHelper;
+	// Business-zone clock so "today" rolls over at the user's local midnight
+	// instead of the JVM default (UTC on Railway). See BusinessTimeConfig.
+	private final Clock clock;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -127,7 +135,7 @@ public class DashboardServiceImpl implements DashboardService {
 		Map<LocalDate, BigDecimal> profitByDate = bucketByDate(sales, SaleTransaction::getDate, SaleTransaction::getProfit);
 		Map<LocalDate, BigDecimal> expenseByDate = bucketByDate(expenses, Expense::getDate, Expense::getAmount);
 
-		LocalDate today = LocalDate.now();
+		LocalDate today = LocalDate.now(clock);
 		LocalDate weekStart = today.with(DayOfWeek.MONDAY);
 		YearMonth month = YearMonth.from(today);
 
@@ -149,7 +157,7 @@ public class DashboardServiceImpl implements DashboardService {
 		Map<LocalDate, BigDecimal> profitByDate = bucketByDate(sales, SaleTransaction::getDate, SaleTransaction::getProfit);
 		Map<LocalDate, BigDecimal> expenseByDate = bucketByDate(expenses, Expense::getDate, Expense::getAmount);
 
-		LocalDate today = LocalDate.now();
+		LocalDate today = LocalDate.now(clock);
 		LocalDate weekStart = today.with(DayOfWeek.MONDAY);
 		YearMonth month = YearMonth.from(today);
 		// Trends span the full history, from the first recorded activity up to today.
@@ -263,6 +271,175 @@ public class DashboardServiceImpl implements DashboardService {
 				.sorted(Map.Entry.comparingByKey())
 				.map(e -> new ChartPoint(e.getKey().toString(), e.getValue()))
 				.toList();
+	}
+
+	// ---- Additive feature methods (OCP) -----------------------------------------
+
+	@Override
+	@Transactional(readOnly = true)
+	public PeriodMetrics getYearlyPeriod() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		LocalDate today = LocalDate.now(clock);
+		LocalDate start = today.withDayOfYear(1);
+		LocalDate end = today.withDayOfYear(today.lengthOfYear());
+
+		BigDecimal revenue = saleRepository.sumRevenueByUserBetween(userId, start, end);
+		BigDecimal grossProfit = saleRepository.sumProfitByUserBetween(userId, start, end);
+		BigDecimal expenses = expenseRepository.sumAmountByUserBetween(userId, start, end);
+		return new PeriodMetrics("This Year", revenue, grossProfit.subtract(expenses));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<TrendPoint> getYearlyTrend() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		List<SaleTransaction> sales = saleRepository.findAllByUser_Id(userId);
+		List<Expense> expenses = expenseRepository.findAllByUser_Id(userId);
+
+		Map<LocalDate, BigDecimal> revenueByDate = bucketByDate(sales, SaleTransaction::getDate, SaleTransaction::getRevenue);
+		Map<LocalDate, BigDecimal> profitByDate = bucketByDate(sales, SaleTransaction::getDate, SaleTransaction::getProfit);
+		Map<LocalDate, BigDecimal> expenseByDate = bucketByDate(expenses, Expense::getDate, Expense::getAmount);
+
+		LocalDate today = LocalDate.now(clock);
+		LocalDate earliest = earliestActivity(sales, expenses, today);
+
+		List<TrendPoint> yearly = new ArrayList<>();
+		for (int year = earliest.getYear(); year <= today.getYear(); year++) {
+			LocalDate start = LocalDate.of(year, 1, 1);
+			LocalDate end = LocalDate.of(year, 12, 31);
+			yearly.add(trendPoint(String.valueOf(year), start, end, revenueByDate, profitByDate, expenseByDate));
+		}
+		return yearly;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<CategorySlice> getExpenseBreakdown() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		List<Expense> expenses = expenseRepository.findAllByUser_Id(userId);
+		return expenses.stream()
+				.collect(Collectors.groupingBy(
+						e -> e.getCategory().name(),
+						Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+				))
+				.entrySet().stream()
+				.map(e -> new CategorySlice(e.getKey(), e.getValue()))
+				.sorted(Comparator.comparing(CategorySlice::amount).reversed())
+				.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public ProductBreakdownResponse getProductBreakdown(int topN) {
+		int safeTopN = Math.max(1, topN);
+		UUID userId = securityContextHelper.getCurrentUserId();
+		List<SaleTransaction> sales = saleRepository.findAllByUser_Id(userId);
+
+		// Group all sales by product and accumulate units + revenue in one pass.
+		Map<UUID, ProductAggregate> byProduct = new java.util.LinkedHashMap<>();
+		for (SaleTransaction s : sales) {
+			Product p = s.getProduct();
+			byProduct.computeIfAbsent(p.getId(), id -> new ProductAggregate(p.getName()))
+					.add(s.getQuantity(), s.getRevenue());
+		}
+
+		List<ProductAggregate> ranked = byProduct.values().stream()
+				.sorted(Comparator.comparingLong(ProductAggregate::units).reversed())
+				.toList();
+
+		List<ProductSlice> slices = new ArrayList<>();
+		long totalUnits = 0;
+		BigDecimal totalRevenue = BigDecimal.ZERO;
+
+		for (int i = 0; i < ranked.size() && i < safeTopN; i++) {
+			ProductAggregate agg = ranked.get(i);
+			slices.add(new ProductSlice(agg.name(), agg.units(), agg.revenue(), false));
+			totalUnits += agg.units();
+			totalRevenue = totalRevenue.add(agg.revenue());
+		}
+
+		// Anything past topN collapses into an "Other" slice — keeps the chart legible
+		// regardless of how many distinct products the user has created (dynamic grouping).
+		if (ranked.size() > safeTopN) {
+			long otherUnits = 0;
+			BigDecimal otherRevenue = BigDecimal.ZERO;
+			for (int i = safeTopN; i < ranked.size(); i++) {
+				otherUnits += ranked.get(i).units();
+				otherRevenue = otherRevenue.add(ranked.get(i).revenue());
+			}
+			slices.add(new ProductSlice("Other", otherUnits, otherRevenue, true));
+			totalUnits += otherUnits;
+			totalRevenue = totalRevenue.add(otherRevenue);
+		}
+
+		return new ProductBreakdownResponse(slices, totalUnits, totalRevenue, ranked.size());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public MetricSeriesResponse getRevenueProfitOverview(int months) {
+		int safeMonths = Math.max(1, months);
+		UUID userId = securityContextHelper.getCurrentUserId();
+		List<SaleTransaction> sales = saleRepository.findAllByUser_Id(userId);
+		List<Expense> expenses = expenseRepository.findAllByUser_Id(userId);
+
+		Map<YearMonth, BigDecimal> revenueByMonth = sales.stream().collect(Collectors.groupingBy(
+				s -> YearMonth.from(s.getDate()),
+				Collectors.reducing(BigDecimal.ZERO, SaleTransaction::getRevenue, BigDecimal::add)
+		));
+		Map<YearMonth, BigDecimal> profitByMonth = sales.stream().collect(Collectors.groupingBy(
+				s -> YearMonth.from(s.getDate()),
+				Collectors.reducing(BigDecimal.ZERO, SaleTransaction::getProfit, BigDecimal::add)
+		));
+		Map<YearMonth, BigDecimal> expenseByMonth = expenses.stream().collect(Collectors.groupingBy(
+				e -> YearMonth.from(e.getDate()),
+				Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+		));
+
+		YearMonth end = YearMonth.now(clock);
+		YearMonth start = end.minusMonths(safeMonths - 1L);
+
+		List<String> categories = new ArrayList<>(safeMonths);
+		List<BigDecimal> revenueValues = new ArrayList<>(safeMonths);
+		List<BigDecimal> netProfitValues = new ArrayList<>(safeMonths);
+
+		for (YearMonth m = start; !m.isAfter(end); m = m.plusMonths(1)) {
+			categories.add(m.toString());
+			revenueValues.add(revenueByMonth.getOrDefault(m, BigDecimal.ZERO));
+			BigDecimal gross = profitByMonth.getOrDefault(m, BigDecimal.ZERO);
+			BigDecimal exp = expenseByMonth.getOrDefault(m, BigDecimal.ZERO);
+			netProfitValues.add(gross.subtract(exp));
+		}
+
+		// To add a third metric (e.g. "expenses"), add another MetricSeries here.
+		// The frontend's MultiSeriesLineChart iterates `series` and draws one
+		// <Line> per entry, so no chart code needs to change.
+		List<MetricSeries> series = List.of(
+				new MetricSeries("revenue", "Revenue", revenueValues),
+				new MetricSeries("netProfit", "Net Profit", netProfitValues)
+		);
+		return new MetricSeriesResponse(categories, series);
+	}
+
+	// Mutable accumulator used by getProductBreakdown — class-private, kept here
+	// because it's only meaningful to that one aggregation.
+	private static final class ProductAggregate {
+		private final String name;
+		private long units;
+		private BigDecimal revenue = BigDecimal.ZERO;
+
+		ProductAggregate(String name) {
+			this.name = name;
+		}
+
+		void add(int qty, BigDecimal rev) {
+			this.units += qty;
+			this.revenue = this.revenue.add(rev);
+		}
+
+		String name() { return name; }
+		long units() { return units; }
+		BigDecimal revenue() { return revenue; }
 	}
 
 }

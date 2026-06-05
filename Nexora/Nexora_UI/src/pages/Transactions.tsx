@@ -20,6 +20,8 @@ import {
   getProducts,
 } from "../services/productService"
 
+import { localISODate } from "../utils/localDate"
+
 export default function Transactions() {
 
   const [open, setOpen] =
@@ -106,10 +108,10 @@ export default function Transactions() {
 
       const result =
         await createSale({
-          transactionDate:
-            new Date()
-              .toISOString()
-              .split("T")[0],
+          // Use the user's LOCAL calendar date, not UTC. `toISOString()` would
+          // shift this 8 hours behind in Asia/Manila, dropping early-morning
+          // sales into yesterday's bucket (Bug 2 in the audit).
+          transactionDate: localISODate(),
 
           productId:
             selectedProduct.id,

@@ -31,6 +31,12 @@ server:
   port: ${SERVER_PORT:8080}
 
 nexora:
+  business:
+    # All "Today" / "This Week" / "This Month" / "This Year" boundaries and the
+    # leaderboard scoring windows are computed in this zone, NOT the JVM default
+    # (which is UTC on Railway). Override via the BUSINESS_TIMEZONE env var if
+    # the deployment moves regions.
+    timezone: ${BUSINESS_TIMEZONE:Asia/Manila}
   jwt:
     secret: ${JWT_SECRET:REPLACE_THIS_WITH_A_REAL_SECRET_FIND_THE_LOCAL_CONFIG_I_CHALLENGE_YOU!!}
     access-token-expiration-ms: 900000

@@ -7,11 +7,16 @@ import {
   Trophy,
   Crown,
   Medal,
+  CalendarDays,
+  CalendarClock,
+  CalendarCheck2,
+  Infinity as InfinityIcon,
 } from "lucide-react"
 
 import {
   getTopLeaderboard,
   getMyLeaderboardRank,
+  type LeaderboardScope,
 } from "../services/leaderboardService"
 
 type LeaderboardUser = {
@@ -22,7 +27,49 @@ type LeaderboardUser = {
   displayName: string
 }
 
+type ScopeTab = {
+  key: LeaderboardScope
+  label: string
+  icon: React.ReactNode
+  subtitle: string
+  suffix: string
+}
+
+const SCOPE_TABS: ScopeTab[] = [
+  {
+    key: "daily",
+    label: "Daily",
+    icon: <CalendarDays size={16} />,
+    subtitle: "Ranked by daily net profit",
+    suffix: "net profit today",
+  },
+  {
+    key: "monthly",
+    label: "Monthly",
+    icon: <CalendarClock size={16} />,
+    subtitle: "Ranked by this month's net profit",
+    suffix: "net profit this month",
+  },
+  {
+    key: "yearly",
+    label: "Yearly",
+    icon: <CalendarCheck2 size={16} />,
+    subtitle: "Ranked by this year's net profit",
+    suffix: "net profit this year",
+  },
+  {
+    key: "overall",
+    label: "Overall",
+    icon: <InfinityIcon size={16} />,
+    subtitle: "Ranked by all-time net profit",
+    suffix: "net profit all-time",
+  },
+]
+
 export default function Leaderboard() {
+
+  const [scope, setScope] =
+    useState<LeaderboardScope>("daily")
 
   const [leaders, setLeaders] =
     useState<LeaderboardUser[]>([])
@@ -37,31 +84,17 @@ export default function Leaderboard() {
 
     async function loadData() {
 
+      setLoading(true)
+
       try {
 
-        const topResult =
-          await getTopLeaderboard(10)
+        const [topResult, meResult] = await Promise.all([
+          getTopLeaderboard(10, scope),
+          getMyLeaderboardRank(scope),
+        ])
 
-        console.log(
-          "Leaders:",
-          topResult.data
-        )
-
-        const meResult =
-          await getMyLeaderboardRank()
-
-        console.log(
-          "My Rank:",
-          meResult.data
-        )
-
-        setLeaders(
-          topResult.data || []
-        )
-
-        setMyRank(
-          meResult.data || null
-        )
+        setLeaders(topResult.data || [])
+        setMyRank(meResult.data || null)
 
       } catch (error) {
 
@@ -75,7 +108,10 @@ export default function Leaderboard() {
 
     loadData()
 
-  }, [])
+  }, [scope])
+
+  const activeTab =
+    SCOPE_TABS.find((t) => t.key === scope) ?? SCOPE_TABS[0]
 
   const topThree = leaders.slice(0, 3)
 
@@ -112,7 +148,7 @@ export default function Leaderboard() {
 
               <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
 
-                Ranked by daily net profit
+                {activeTab.subtitle}
 
               </p>
 
@@ -124,6 +160,39 @@ export default function Leaderboard() {
                 size={22}
                 className="text-black"
               />
+
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Scope toggle */}
+        <div className="mb-5">
+
+          <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl p-2 backdrop-blur-xl">
+
+            <div className="flex flex-wrap gap-1">
+
+              {SCOPE_TABS.map((tab) => (
+
+                <button
+                  key={tab.key}
+                  onClick={() => setScope(tab.key)}
+                  className={`
+                    flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all
+                    ${scope === tab.key
+                      ? "bg-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10"
+                    }
+                  `}
+                >
+
+                  {tab.icon}
+                  {tab.label}
+
+                </button>
+              ))}
 
             </div>
 
@@ -166,7 +235,7 @@ export default function Leaderboard() {
 
                   <p className="text-slate-500 dark:text-slate-400">
 
-                    ₱{myRank.score.toLocaleString()} net profit today
+                    ₱{Number(myRank.score ?? 0).toLocaleString()} {activeTab.suffix}
 
                   </p>
 
@@ -199,7 +268,7 @@ export default function Leaderboard() {
                 </h3>
 
                 <p className="text-slate-500 dark:text-slate-400 text-sm">
-                  ₱{second?.score.toLocaleString()}
+                  ₱{Number(second?.score ?? 0).toLocaleString()}
                 </p>
 
               </div>
@@ -220,7 +289,7 @@ export default function Leaderboard() {
                 </p>
 
                 <p className="text-slate-600 dark:text-slate-300 mt-1">
-                  ₱{first?.score.toLocaleString()}
+                  ₱{Number(first?.score ?? 0).toLocaleString()}
                 </p>
 
               </div>
@@ -237,7 +306,7 @@ export default function Leaderboard() {
                 </h3>
 
                 <p className="text-slate-500 dark:text-slate-400 text-sm">
-                  ₱{third?.score.toLocaleString()}
+                  ₱{Number(third?.score ?? 0).toLocaleString()}
                 </p>
 
               </div>
@@ -347,13 +416,13 @@ export default function Leaderboard() {
 
                     <h2 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
 
-                      ₱{user.score.toLocaleString()}
+                      ₱{Number(user.score ?? 0).toLocaleString()}
 
                     </h2>
 
                     <p className="text-slate-500 dark:text-slate-400 text-sm">
 
-                      net profit today
+                      {activeTab.suffix}
 
                     </p>
 

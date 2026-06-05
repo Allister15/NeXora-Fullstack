@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react"
 
 import MainLayout from "../layouts/MainLayout"
-import RevenueChart from "../components/RevenueChart"
 import TrendChart from "../components/TrendChart"
 import PageWrapper from "../components/PageWrapper"
+import MultiSeriesLineChart, {
+  type MetricSeries,
+} from "../components/MultiSeriesLineChart"
+import CategoryPieChart, {
+  type PieSlice,
+} from "../components/CategoryPieChart"
 
 import {
   DollarSign,
@@ -12,6 +17,9 @@ import {
   Package,
   ArrowRightLeft,
   Loader2,
+  PieChart as PieChartIcon,
+  Boxes,
+  LineChart as LineChartIcon,
 } from "lucide-react"
 
 import { toast } from "sonner"
@@ -20,7 +28,41 @@ import {
   getDashboard,
   getPeriodSummary,
   compareMonths,
+  getYearlyPeriod,
+  getExpenseBreakdown,
+  getProductBreakdown,
+  getRevenueProfitOverview,
 } from "../services/dashboardService"
+
+type PeriodCard = {
+  label: string
+  revenue: number
+  netProfit: number
+}
+
+type ProductSlice = {
+  productName: string
+  units: number
+  revenue: number
+  aggregate: boolean
+}
+
+type ProductBreakdown = {
+  slices: ProductSlice[]
+  totalUnits: number
+  totalRevenue: number
+  distinctProducts: number
+}
+
+type CategorySlice = {
+  category: string
+  amount: number
+}
+
+type RevenueProfitOverview = {
+  categories: string[]
+  series: MetricSeries[]
+}
 
 export default function Dashboard() {
 
@@ -41,6 +83,19 @@ export default function Dashboard() {
 
   const [comparing, setComparing] =
     useState(false)
+
+  // Additive feature state — independent of the existing dashboard/period state.
+  const [yearPeriod, setYearPeriod] =
+    useState<PeriodCard | null>(null)
+
+  const [expenseBreakdown, setExpenseBreakdown] =
+    useState<CategorySlice[]>([])
+
+  const [productBreakdown, setProductBreakdown] =
+    useState<ProductBreakdown | null>(null)
+
+  const [revenueProfit, setRevenueProfit] =
+    useState<RevenueProfitOverview | null>(null)
 
   async function fetchDashboard() {
 
@@ -114,25 +169,57 @@ export default function Dashboard() {
     setComparing(false)
   }
 
+  async function fetchAdditive() {
+    try {
+      const [year, expenses, products, overview] = await Promise.all([
+        getYearlyPeriod(),
+        getExpenseBreakdown(),
+        getProductBreakdown(6),
+        getRevenueProfitOverview(12),
+      ])
+      setYearPeriod(year.data ?? null)
+      setExpenseBreakdown(expenses.data ?? [])
+      setProductBreakdown(products.data ?? null)
+      setRevenueProfit(overview.data ?? null)
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load dashboard extras")
+    }
+  }
+
   useEffect(() => {
 
     fetchDashboard()
 
     fetchPeriods()
 
+    fetchAdditive()
+
   }, [])
 
   const summary =
     dashboard?.summary
 
-  const periodCards =
+  const periodCards: PeriodCard[] =
     periods
       ? [
           periods.today,
           periods.thisWeek,
           periods.thisMonth,
+          ...(yearPeriod ? [yearPeriod] : []),
         ]
       : []
+
+  const expensePieData: PieSlice[] =
+    expenseBreakdown.map((slice) => ({
+      label: slice.category,
+      value: Number(slice.amount ?? 0),
+    }))
+
+  const productPieData: PieSlice[] =
+    (productBreakdown?.slices ?? []).map((slice) => ({
+      label: slice.productName,
+      value: Number(slice.units ?? 0),
+    }))
 
   return (
 
@@ -302,14 +389,14 @@ export default function Dashboard() {
             </h2>
 
             <p className="text-slate-500 dark:text-slate-400 mt-1 text-xs">
-              Revenue and net profit for today, this week, and this month
+              Revenue and net profit for today, this week, this month, and this year
             </p>
 
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 
-            {periodCards.map((period: any) => (
+            {periodCards.map((period: PeriodCard) => (
 
               <div
                 key={period.label}
@@ -360,30 +447,90 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Chart */}
+        {/* Revenue & Profit Overview — extensible multi-metric chart */}
         <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl p-5 backdrop-blur-xl">
 
-          <div className="mb-4">
+          <div className="mb-4 flex items-center gap-3">
 
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Revenue Overview
-            </h2>
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center">
+              <LineChartIcon size={20} className="text-cyan-600 dark:text-cyan-400" />
+            </div>
 
-            <p className="text-slate-500 dark:text-slate-400 mt-1 text-xs">
-              Monthly revenue for the past months
-            </p>
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                Revenue & Profit Overview
+              </h2>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs">
+                Monthly revenue and net profit for the past year
+              </p>
+            </div>
 
           </div>
 
-          <RevenueChart
-            data={
-              dashboard?.monthlyRevenue || []
-            }
+          <MultiSeriesLineChart
+            categories={revenueProfit?.categories ?? []}
+            series={revenueProfit?.series ?? []}
           />
 
         </div>
 
-        {/* Metric Trends (daily / weekly / monthly) */}
+        {/* Breakdown pie charts — expenses by category + product transaction volume */}
+        <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-purple-500/10 rounded-2xl p-5 backdrop-blur-xl">
+
+            <div className="mb-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-400/20 flex items-center justify-center">
+                <PieChartIcon size={20} className="text-purple-600 dark:text-purple-400" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  Expenses Breakdown
+                </h2>
+                <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs">
+                  Which categories dominate your spending
+                </p>
+              </div>
+            </div>
+
+            <CategoryPieChart
+              data={expensePieData}
+              emptyMessage="No expenses recorded yet"
+            />
+
+          </div>
+
+          <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-emerald-500/10 rounded-2xl p-5 backdrop-blur-xl">
+
+            <div className="mb-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center">
+                <Boxes size={20} className="text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  Product Transactions Breakdown
+                </h2>
+                <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs">
+                  Top products by units sold
+                  {productBreakdown && productBreakdown.distinctProducts > 0 && (
+                    <> · {productBreakdown.distinctProducts} distinct products</>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <CategoryPieChart
+              data={productPieData}
+              emptyMessage="No product sales yet"
+              valueFormatter={(v) => `${Number(v).toLocaleString()} units`}
+              aggregateLabel="Other"
+            />
+
+          </div>
+
+        </div>
+
+        {/* Metric Trends (daily / weekly / monthly / yearly) */}
         <TrendChart />
 
         {/* Month Comparison */}

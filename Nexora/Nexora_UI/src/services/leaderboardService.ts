@@ -1,12 +1,22 @@
 import { apiFetch } from "./apiClient"
 
+export type LeaderboardScope =
+  | "daily"
+  | "monthly"
+  | "yearly"
+  | "overall"
+
 export async function getTopLeaderboard(
-  limit = 10
+  limit = 10,
+  scope?: LeaderboardScope
 ) {
+
+  const query = new URLSearchParams({ limit: String(limit) })
+  if (scope) query.set("scope", scope)
 
   const response =
     await apiFetch(
-      `/leaderboard/top?limit=${limit}`
+      `/leaderboard/top?${query.toString()}`
     )
 
   const result =
@@ -23,11 +33,16 @@ export async function getTopLeaderboard(
   return result
 }
 
-export async function getMyLeaderboardRank() {
+export async function getMyLeaderboardRank(
+  scope?: LeaderboardScope
+) {
+
+  const query = new URLSearchParams()
+  if (scope) query.set("scope", scope)
 
   const response =
     await apiFetch(
-      "/leaderboard/me"
+      `/leaderboard/me${query.toString() ? `?${query.toString()}` : ""}`
     )
 
   const result =
