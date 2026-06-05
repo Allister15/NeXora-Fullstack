@@ -33,11 +33,13 @@ public class BusinessContextService {
 				questions about their revenue, expenses, profit, or inventory. Do not ask the user to paste data \
 				that already appears here.
 
+				All monetary amounts are in Philippine Peso (₱). Always present money with the ₱ sign, never the dollar sign.
+
 				Financial summary:
-				- Total revenue: %s
-				- Total expenses: %s
-				- Net income: %s
-				- Inventory value: %s
+				- Total revenue: ₱%s
+				- Total expenses: ₱%s
+				- Net income: ₱%s
+				- Inventory value: ₱%s
 
 				Expenses by category:
 				%s
@@ -58,7 +60,7 @@ public class BusinessContextService {
 			return "- (no expenses recorded)";
 		}
 		return dashboard.expenseDistribution().stream()
-				.map(slice -> "- %s: %s".formatted(slice.category(), slice.amount()))
+				.map(slice -> "- %s: ₱%s".formatted(slice.category(), slice.amount()))
 				.collect(Collectors.joining("\n"));
 	}
 
@@ -67,7 +69,7 @@ public class BusinessContextService {
 			return "- (no profit history yet)";
 		}
 		return dashboard.profitTrend().stream()
-				.map(point -> "- %s: %s".formatted(point.period(), point.value()))
+				.map(point -> "- %s: ₱%s".formatted(point.period(), point.value()))
 				.collect(Collectors.joining("\n"));
 	}
 }

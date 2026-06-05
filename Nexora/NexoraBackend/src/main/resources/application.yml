@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Nexora}
     username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:NEXORA}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -13,6 +13,10 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+          # Batch inserts/updates so bulk writes (e.g. demo data seeding) are fast.
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
@@ -51,20 +55,24 @@ nexora:
   leaderboard:
     enabled: ${LEADERBOARD_ENABLED:true}
     cron: ${LEADERBOARD_CRON:0 0 2 * * ?}
+  demo-seed:
+    # Seeds demo businesses with ~16 months of inventory/sales/expenses on first
+    # boot (idempotent). Set DEMO_SEED_ENABLED=false to disable.
+    enabled: ${DEMO_SEED_ENABLED:true}
   admin-seed:
     accounts:
       - email: NelsonAdmin@nexora.admin.com
         owner-name: Nelson
-        password: ${ADMIN_NELSON_PASSWORD:NEXORA}
+        password: ${ADMIN_NELSON_PASSWORD:N3lson@Nexora2026}
       - email: CharlesAdmin@nexora.admin.com
         owner-name: Charles
-        password: ${ADMIN_CHARLES_PASSWORD:NEXORA}
+        password: ${ADMIN_CHARLES_PASSWORD:Ch4rles@Nexora2026}
       - email: ArjayAdmin@nexora.admin.com
         owner-name: Arjay
-        password: ${ADMIN_ARJAY_PASSWORD:NEXORA}
+        password: ${ADMIN_ARJAY_PASSWORD:Arj4y@Nexora2026}
       - email: VincentAdmin@nexora.admin.com
         owner-name: Vincent
-        password: ${ADMIN_VINCENT_PASSWORD:NEXORA}
+        password: ${ADMIN_VINCENT_PASSWORD:V1ncent@Nexora2026}
 
 springdoc:
   api-docs:
