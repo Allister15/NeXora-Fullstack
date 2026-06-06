@@ -8,6 +8,7 @@ import Notifications from "./pages/Notifications"
 import Leaderboard from "./pages/Leaderboard"
 import Profile from "./pages/Profile"
 import Admin from "./pages/Admin"
+import Campers from "./pages/Campers"
 
 import Login from "./pages/Login"
 import Register from "./pages/Register"
@@ -18,6 +19,7 @@ import Home from "./pages/Home"
 
 import ProtectedRoute from "./routes/ProtectedRoute"
 import AdminRoute from "./routes/AdminRoute"
+import CoreHoopsRoute from "./routes/CoreHoopsRoute"
 
 export default function App() {
 
@@ -124,6 +126,19 @@ export default function App() {
             <AdminRoute>
               <Admin />
             </AdminRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Tenant-gated: only renders for the "Core Hoops" business; CoreHoopsRoute
+          bounces other tenants to /dashboard. Backend also enforces the gate. */}
+      <Route
+        path="/campers"
+        element={
+          <ProtectedRoute>
+            <CoreHoopsRoute>
+              <Campers />
+            </CoreHoopsRoute>
           </ProtectedRoute>
         }
       />

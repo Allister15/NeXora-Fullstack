@@ -67,3 +67,42 @@ export function isAdmin(): boolean {
 
   return getRole() === "ADMIN"
 }
+
+// -- Tenant gating helpers -----------------------------------------------------
+//
+// The cached user profile is written to localStorage by the login + profile
+// flows. Feature gates (e.g. Campers for "Core Hoops") read from it here so
+// every consumer agrees on a single notion of "the active business name".
+
+type CachedUser = {
+  businessName?: string
+  ownerName?: string
+  email?: string
+}
+
+export function getCachedUser(): CachedUser | null {
+  try {
+    const raw = localStorage.getItem("user")
+    if (!raw) return null
+    return JSON.parse(raw) as CachedUser
+  } catch {
+    return null
+  }
+}
+
+export function getBusinessName(): string | null {
+  const name = getCachedUser()?.businessName
+  return name && name.trim().length > 0 ? name : null
+}
+
+/**
+ * True if the active tenant is "Core Hoops", case-insensitive and trim-tolerant.
+ * Used to gate the Campers feature (nav item + route + page). Mirrors the
+ * server-side rule in {@code CoreHoopsGate}, so the UI never shows a button the
+ * backend would reject.
+ */
+export function isCoreHoops(): boolean {
+  const name = getBusinessName()
+  if (!name) return false
+  return name.trim().toLowerCase() === "core hoops"
+}

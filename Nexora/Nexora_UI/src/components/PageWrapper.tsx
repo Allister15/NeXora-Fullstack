@@ -22,6 +22,11 @@ export default function PageWrapper({ children }: Props) {
       transition={{
         duration: 0.3,
       }}
+
+      // `min-w-0` ensures grid/flex children with long strings shrink to fit
+      // rather than pushing the page beyond the viewport. `break-words` is a
+      // page-wide safety net so any forgotten string can never overflow.
+      className="w-full min-w-0 [overflow-wrap:anywhere] break-words"
     >
 
       {children}
