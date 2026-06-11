@@ -8,6 +8,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 // The account entity. Holds credentials and profile, the role (USER/ADMIN), and
@@ -37,6 +38,17 @@ public class User extends BaseEntity {
 	@Column(nullable = false, length = 20)
 	private Role role = Role.USER;
 
+	// Email ownership is proven via a 6-digit OTP during registration. Until then
+	// the account exists but cannot log in (see isActive()). Seeded admins are
+	// created already-verified.
+	// @ColumnDefault("true") is purely for the schema migration: when this column is
+	// added to a table that already has rows, those legacy accounts are grandfathered
+	// as verified (so existing users/admins keep working). New sign-ups are inserted
+	// with an explicit `false` by the app, so they still must verify via OTP.
+	@Column(name = "email_verified", nullable = false)
+	@ColumnDefault("true")
+	private boolean emailVerified;
+
 	@Column(nullable = false)
 	private boolean suspended;
 
@@ -46,7 +58,8 @@ public class User extends BaseEntity {
 	@Column(nullable = false)
 	private boolean deleted;
 
-	// Normal sign-up always creates a USER-role account.
+	// Normal sign-up always creates a USER-role account, unverified until the OTP
+	// is confirmed.
 	public User(String email, String password, String ownerName, String businessName) {
 		this.email = email;
 		this.password = password;
@@ -56,9 +69,11 @@ public class User extends BaseEntity {
 	}
 
 	// Static factory: the only way to create an ADMIN (used by the seeder).
+	// Seeded admins skip OTP and are verified immediately so they can always log in.
 	public static User createAdmin(String email, String password, String ownerName, String businessName) {
 		User admin = new User(email, password, ownerName, businessName);
 		admin.role = Role.ADMIN;
+		admin.emailVerified = true;
 		return admin;
 	}
 
@@ -89,9 +104,23 @@ public class User extends BaseEntity {
 		this.password = encodedPassword;
 	}
 
-	// Can this account log in? False if suspended, banned, or deleted.
+	// Marks the email address as proven (called once a registration OTP is confirmed).
+	public void verifyEmail() {
+		this.emailVerified = true;
+	}
+
+	// Re-point an unverified account at fresh sign-up details (used when someone
+	// re-registers an email that was never verified).
+	public void updateRegistrationDetails(String encodedPassword, String ownerName, String businessName) {
+		this.password = encodedPassword;
+		this.ownerName = ownerName;
+		this.businessName = businessName;
+	}
+
+	// Can this account log in? False if suspended, banned, deleted, or its email
+	// has not yet been verified via the registration OTP.
 	public boolean isActive() {
-		return !suspended && !banned && !deleted;
+		return !suspended && !banned && !deleted && emailVerified;
 	}
 
 }

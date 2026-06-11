@@ -46,28 +46,28 @@ export default function PublicLayout({
       </div>
 
       {/* Navbar */}
-      <header className="relative z-20 flex items-center justify-between px-8 py-6">
+      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 gap-3">
 
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-3"
+          className="flex items-center gap-2 sm:gap-3 shrink-0"
         >
 
           <img
             src="/nexora-logo.png"
             alt="Nexora"
-            className="w-12 h-12 object-contain drop-shadow-[0_0_15px_rgba(6,182,212,0.4)] logo-on-dark"
+            className="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-[0_0_15px_rgba(6,182,212,0.4)] logo-on-dark"
           />
 
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl sm:text-3xl font-bold">
             Nexora
           </h1>
 
         </Link>
 
         {/* Right Side */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 sm:gap-5">
 
           {/* Nav Links */}
           <nav className="hidden md:flex items-center gap-8 text-lg font-semibold">
@@ -84,7 +84,8 @@ export default function PublicLayout({
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="w-12 h-12 rounded-2xl bg-white/70 dark:bg-white/10 border border-black/5 dark:border-white/10 flex items-center justify-center hover:scale-105 transition-all"
+            aria-label="Toggle theme"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/70 dark:bg-white/10 border border-black/5 dark:border-white/10 flex items-center justify-center hover:scale-105 transition-all"
           >
 
             {theme === "dark" ? (
@@ -98,7 +99,7 @@ export default function PublicLayout({
           {/* Login */}
           <button
             onClick={() => setShowLogin(true)}
-            className="bg-[#c9daf8] dark:bg-cyan-500 hover:bg-[#b6cef7] dark:hover:bg-cyan-400 transition-all px-6 py-3 rounded-2xl text-lg font-bold tracking-wider text-black dark:text-white"
+            className="bg-[#c9daf8] dark:bg-cyan-500 hover:bg-[#b6cef7] dark:hover:bg-cyan-400 transition-all px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-base sm:text-lg font-bold tracking-wider text-black dark:text-white"
           >
             LOGIN
           </button>

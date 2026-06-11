@@ -15,7 +15,7 @@ export default function Button({
 }: Props) {
 
   const baseStyles =
-    "px-5 py-3 rounded-2xl font-medium transition-all duration-300"
+    "min-h-12 px-5 py-3 rounded-2xl font-medium text-base transition-all duration-300"
 
   const variants = {
     primary:

@@ -74,6 +74,21 @@ public class GlobalExceptionHandler {
 		);
 	}
 
+	// The OTP / reset email couldn't be sent (SMTP unreachable, bad credentials, etc.).
+	// Surface a clear 502 with the real cause logged, instead of an opaque 500.
+	@ExceptionHandler(org.springframework.mail.MailException.class)
+	public ResponseEntity<ApiErrorResponse> handleMailException(
+			org.springframework.mail.MailException ex,
+			HttpServletRequest request
+	) {
+		log.error("Email delivery failed on {} {}", request.getMethod(), request.getRequestURI(), ex);
+		return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(
+				buildError(HttpStatus.BAD_GATEWAY,
+						"We couldn't send the verification email right now. Please try again shortly.",
+						"EMAIL_DELIVERY_FAILED", request, null)
+		);
+	}
+
 	// Safety net for anything unanticipated: logs the stack trace and returns a
 	// generic 500 (without leaking internal details to the client).
 	@ExceptionHandler(Exception.class)
@@ -94,8 +109,9 @@ public class GlobalExceptionHandler {
 			case "UNAUTHORIZED", "INVALID_CREDENTIALS", "INVALID_TOKEN", "INVALID_REFRESH_TOKEN" ->
 					HttpStatus.UNAUTHORIZED;
 			case "AI_UNAVAILABLE" -> HttpStatus.SERVICE_UNAVAILABLE;
-			case "FORBIDDEN" -> HttpStatus.FORBIDDEN;
-			case "VALIDATION_ERROR", "BUSINESS_RULE_VIOLATION", "INSUFFICIENT_STOCK", "INVALID_RESET_TOKEN" ->
+			case "FORBIDDEN", "EMAIL_NOT_VERIFIED" -> HttpStatus.FORBIDDEN;
+			case "VALIDATION_ERROR", "BUSINESS_RULE_VIOLATION", "INSUFFICIENT_STOCK", "INVALID_RESET_TOKEN",
+					"INVALID_OTP", "INVALID_EMAIL_DOMAIN" ->
 					HttpStatus.BAD_REQUEST;
 			default -> HttpStatus.BAD_REQUEST;
 		};

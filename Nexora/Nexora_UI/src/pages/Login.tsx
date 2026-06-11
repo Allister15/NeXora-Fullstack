@@ -5,10 +5,15 @@ import {
   useNavigate,
 } from "react-router-dom"
 
-import PublicLayout from "../layouts/PublicLayout"
+import AuthLayout from "../layouts/AuthLayout"
+
+import Input from "../components/ui/Input"
+
+import Button from "../components/ui/Button"
 
 import {
   loginUser,
+  persistSession,
 } from "../services/authService"
 
 export default function Login() {
@@ -45,31 +50,28 @@ export default function Login() {
           password,
         })
 
-      localStorage.setItem(
-        "accessToken",
-        result.data.accessToken
-      )
-
-      localStorage.setItem(
-        "refreshToken",
-        result.data.refreshToken
-      )
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(
-          result.data.user
-        )
-      )
+      persistSession(result.data)
 
       navigate("/dashboard")
 
     } catch (err: any) {
 
-      setError(
-        err.message ||
-        "Login failed"
-      )
+      const message =
+        err.message || "Login failed"
+
+      // Account exists but the email was never verified → send them to the OTP screen.
+      if (
+        message
+          .toLowerCase()
+          .includes("verify")
+      ) {
+        navigate("/verify-otp", {
+          state: { email },
+        })
+        return
+      }
+
+      setError(message)
 
     } finally {
 
@@ -79,169 +81,99 @@ export default function Login() {
 
   return (
 
-    <PublicLayout>
+    <AuthLayout>
 
-      <div className="min-h-[80vh] flex items-center justify-center px-6">
+      {/* Title */}
+      <div className="text-center mb-8">
 
-        <div className="w-full max-w-md bg-white dark:bg-[#0f172a] rounded-3xl p-8 shadow-2xl transition-all duration-300">
+        <img
+          src="/nexora-logo.png"
+          alt="Nexora"
+          className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-4 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)] lg:hidden"
+        />
 
-          <div className="mb-8 text-center">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-white">
+          Welcome Back
+        </h1>
 
-            <h1 className="text-4xl font-bold mb-2">
-
-              Welcome Back
-
-            </h1>
-
-            <p className="text-slate-500 dark:text-slate-400">
-
-              Login to your Nexora account
-
-            </p>
-
-          </div>
-
-          <form
-            onSubmit={handleLogin}
-            className="space-y-5"
-          >
-
-            {/* Email */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Email
-
-              </label>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(e) =>
-                  setEmail(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Password */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Password
-
-              </label>
-
-              <input
-                type="password"
-                value={password}
-                onChange={(e) =>
-                  setPassword(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Forgot Password */}
-            <div className="flex justify-end">
-
-              <Link
-                to="/forgot-password"
-                className="text-sm text-cyan-500 hover:underline"
-              >
-
-                Forgot Password?
-
-              </Link>
-
-            </div>
-
-            {/* Error */}
-            {error && (
-
-              <div className="text-red-500 text-sm">
-
-                {error}
-
-              </div>
-            )}
-
-            {/* Login Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                w-full
-                py-3
-                rounded-2xl
-                bg-cyan-500
-                hover:bg-cyan-400
-                disabled:opacity-50
-                transition-all
-                text-white
-                font-bold
-                text-lg
-              "
-            >
-
-              {loading
-                ? "Logging in..."
-                : "Login"}
-
-            </button>
-
-          </form>
-
-          {/* Register */}
-          <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-
-            Don’t have an account?{" "}
-
-            <Link
-              to="/register"
-              className="text-cyan-500 hover:underline"
-            >
-
-              Register
-
-            </Link>
-
-          </div>
-
-        </div>
+        <p className="text-slate-300 text-sm sm:text-base">
+          Login to your Nexora account
+        </p>
 
       </div>
 
-    </PublicLayout>
+      {/* Form */}
+      <form
+        onSubmit={handleLogin}
+        className="space-y-5"
+      >
+
+        <div>
+          <label className="block mb-2 text-sm text-slate-300">
+            Email
+          </label>
+          <Input
+            type="email"
+            placeholder="you@gmail.com"
+            value={email}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
+          />
+        </div>
+
+        <div>
+          <label className="block mb-2 text-sm text-slate-300">
+            Password
+          </label>
+          <Input
+            type="password"
+            placeholder="Your password"
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
+          />
+        </div>
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            className="text-sm text-cyan-300 hover:text-cyan-200 transition-all"
+          >
+            Forgot Password?
+          </Link>
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          className="w-full"
+        >
+          {loading
+            ? "Logging in..."
+            : "Login"}
+        </Button>
+
+      </form>
+
+      {/* Register */}
+      <div className="mt-6 text-center text-sm text-slate-300">
+        Don't have an account?{" "}
+        <Link
+          to="/register"
+          className="text-cyan-300 hover:text-cyan-200 transition-all"
+        >
+          Register
+        </Link>
+      </div>
+
+    </AuthLayout>
   )
 }

@@ -5,7 +5,13 @@ import {
   useNavigate,
 } from "react-router-dom"
 
-import PublicLayout from "../layouts/PublicLayout"
+import { toast } from "sonner"
+
+import AuthLayout from "../layouts/AuthLayout"
+
+import Input from "../components/ui/Input"
+
+import Button from "../components/ui/Button"
 
 import {
   registerUser,
@@ -53,26 +59,19 @@ export default function Register() {
           password,
         })
 
-      console.log(result)
-
-      localStorage.setItem(
-        "accessToken",
-        result.data.accessToken
+      toast.success(
+        result.message ||
+        "Verification code sent"
       )
 
-      localStorage.setItem(
-        "refreshToken",
-        result.data.refreshToken
-      )
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(
-          result.data.user
-        )
-      )
-
-      navigate("/dashboard")
+      // No tokens yet — the account is created but inactive until the OTP is
+      // verified. Hand the email (and dev OTP, if any) to the verification screen.
+      navigate("/verify-otp", {
+        state: {
+          email: result.data.email,
+          devOtp: result.data.devOtp,
+        },
+      })
 
     } catch (err: any) {
 
@@ -89,221 +88,126 @@ export default function Register() {
 
   return (
 
-    <PublicLayout>
+    <AuthLayout>
 
-      <div className="min-h-[80vh] flex items-center justify-center px-6">
+      {/* Title */}
+      <div className="text-center mb-8">
 
-        <div className="w-full max-w-md bg-white dark:bg-[#0f172a] rounded-3xl p-8 shadow-2xl transition-all duration-300">
+        <img
+          src="/nexora-logo.png"
+          alt="Nexora"
+          className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-4 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)] lg:hidden"
+        />
 
-          <div className="mb-8 text-center">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-white">
+          Create Account
+        </h1>
 
-            <h1 className="text-4xl font-bold mb-2">
+        <p className="text-slate-300 text-sm sm:text-base">
+          Start managing your business with Nexora
+        </p>
 
-              Create Account
+      </div>
 
-            </h1>
+      {/* Form */}
+      <form
+        onSubmit={handleRegister}
+        className="space-y-4 sm:space-y-5"
+      >
 
-            <p className="text-slate-500 dark:text-slate-400">
+        {/* Owner + Business: side-by-side once there's room */}
+        <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
 
-              Start managing your business with Nexora
-
-            </p>
-
+          <div>
+            <label className="block mb-2 text-sm text-slate-300">
+              Owner Name
+            </label>
+            <Input
+              type="text"
+              placeholder="Juan Dela Cruz"
+              value={ownerName}
+              onChange={(e) =>
+                setOwnerName(e.target.value)
+              }
+            />
           </div>
 
-          <form
-            onSubmit={handleRegister}
-            className="space-y-5"
-          >
-
-            {/* Owner Name */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Owner Name
-
-              </label>
-
-              <input
-                type="text"
-                value={ownerName}
-                onChange={(e) =>
-                  setOwnerName(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Business Name */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Business Name
-
-              </label>
-
-              <input
-                type="text"
-                value={businessName}
-                onChange={(e) =>
-                  setBusinessName(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Email */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Email
-
-              </label>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(e) =>
-                  setEmail(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Password */}
-            <div>
-
-              <label className="block mb-2 font-medium">
-
-                Password
-
-              </label>
-
-              <input
-                type="password"
-                value={password}
-                onChange={(e) =>
-                  setPassword(
-                    e.target.value
-                  )
-                }
-                required
-                className="
-                  w-full
-                  px-4 py-3
-                  rounded-2xl
-                  bg-[#f4f6f8]
-                  dark:bg-[#1e293b]
-                  border border-black/5 dark:border-white/10
-                  outline-none
-                  focus:ring-2 focus:ring-cyan-500
-                  transition-all
-                "
-              />
-
-            </div>
-
-            {/* Error */}
-            {error && (
-
-              <div className="text-red-500 text-sm">
-
-                {error}
-
-              </div>
-            )}
-
-            {/* Register Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                w-full
-                py-3
-                rounded-2xl
-                bg-cyan-500
-                hover:bg-cyan-400
-                disabled:opacity-50
-                transition-all
-                text-white
-                font-bold
-                text-lg
-              "
-            >
-
-              {loading
-                ? "Creating Account..."
-                : "Register"}
-
-            </button>
-
-          </form>
-
-          {/* Login */}
-          <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-
-            Already have an account?{" "}
-
-            <Link
-              to="/login"
-              className="text-cyan-500 hover:underline"
-            >
-
-              Login
-
-            </Link>
-
+          <div>
+            <label className="block mb-2 text-sm text-slate-300">
+              Business Name
+            </label>
+            <Input
+              type="text"
+              placeholder="Your business"
+              value={businessName}
+              onChange={(e) =>
+                setBusinessName(e.target.value)
+              }
+            />
           </div>
 
         </div>
 
+        <div>
+          <label className="block mb-2 text-sm text-slate-300">
+            Email
+          </label>
+          <Input
+            type="email"
+            placeholder="you@gmail.com"
+            value={email}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
+          />
+        </div>
+
+        <div>
+          <label className="block mb-2 text-sm text-slate-300">
+            Password
+          </label>
+          <Input
+            type="password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
+          />
+          <p className="mt-2 text-xs text-slate-400">
+            Must include uppercase, lowercase, and a number.
+          </p>
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          className="w-full"
+        >
+          {loading
+            ? "Creating Account..."
+            : "Create Account"}
+        </Button>
+
+      </form>
+
+      {/* Login */}
+      <div className="mt-6 text-center text-sm text-slate-300">
+        Already have an account?{" "}
+        <Link
+          to="/login"
+          className="text-cyan-300 hover:text-cyan-200 transition-all"
+        >
+          Login
+        </Link>
       </div>
 
-    </PublicLayout>
+    </AuthLayout>
   )
 }

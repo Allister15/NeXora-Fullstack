@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 
 import MainLayout from "../layouts/MainLayout"
 import TrendChart from "../components/TrendChart"
+import TaxBreakdownCharts from "../components/TaxBreakdownCharts"
 import PageWrapper from "../components/PageWrapper"
 import MultiSeriesLineChart, {
   type MetricSeries,
@@ -698,6 +699,11 @@ export default function Dashboard() {
             </div>
           )}
 
+        </div>
+
+        {/* Tax breakdown — transaction tax vs. net revenue, income tax vs. take-home profit */}
+        <div className="mt-6">
+          <TaxBreakdownCharts />
         </div>
 
       </PageWrapper>

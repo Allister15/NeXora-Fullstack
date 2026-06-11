@@ -22,6 +22,7 @@ import com.project.NexoraBackend.nexora.auth.service.impl.AuthServiceImpl;
 import com.project.NexoraBackend.nexora.auth.service.PasswordResetTokenService;
 import com.project.NexoraBackend.nexora.auth.service.RefreshTokenService;
 import com.project.NexoraBackend.nexora.email.service.EmailService;
+import com.project.NexoraBackend.nexora.email.validation.EmailValidator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -63,6 +64,12 @@ class AuthServiceTest {
 	private PasswordResetProperties passwordResetProperties;
 
 	@Mock
+	private EmailVerificationService emailVerificationService;
+
+	@Mock
+	private EmailValidator emailValidator;
+
+	@Mock
 	private EmailService emailService;
 
 	@Mock
@@ -84,7 +91,7 @@ class AuthServiceTest {
 	private AuthServiceImpl authService;
 
 	@Test
-	void register_createsUserAndReturnsTokens() {
+	void register_createsInactiveUserAndSendsOtp() {
 		RegisterRequest request = new RegisterRequest(
 				"Owner@Example.com",
 				"Password1",
@@ -93,27 +100,24 @@ class AuthServiceTest {
 		);
 
 		User savedUser = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
-		UUID refreshTokenId = UUID.randomUUID();
 
-		when(userRepository.existsByEmail("owner@example.com")).thenReturn(false);
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.empty());
 		when(passwordEncoder.encode("Password1")).thenReturn("encoded");
 		when(userRepository.save(any(User.class))).thenReturn(savedUser);
-		when(jwtService.generateAccessToken(any(), anyString(), any())).thenReturn("access");
-		when(jwtService.generateRefreshToken(any(), anyString(), any(UUID.class))).thenReturn("refresh");
-		when(userMapper.toResponse(savedUser)).thenReturn(
-				new UserResponse(savedUser.getId(), savedUser.getEmail(), "Chris Nelson", "Nexora Shop", Instant.now())
-		);
+		when(emailVerificationService.issue(savedUser)).thenReturn("123456");
 
 		var response = authService.register(request);
 
-		assertEquals("access", response.accessToken());
-		assertEquals("refresh", response.refreshToken());
-		assertNotNull(response.user());
-		verify(refreshTokenService).issue(eq(savedUser), any(UUID.class));
+		// No tokens yet — the account is inactive until the OTP is verified.
+		assertEquals("owner@example.com", response.email());
+		// The mock EmailService doesn't deliver to a real inbox, so the dev OTP is echoed.
+		assertEquals("123456", response.devOtp());
+		verify(emailService).sendVerificationOtpEmail(eq("owner@example.com"), eq("123456"));
+		verify(refreshTokenService, never()).issue(any(), any());
 	}
 
 	@Test
-	void register_throwsWhenEmailExists() {
+	void register_throwsWhenVerifiedEmailExists() {
 		RegisterRequest request = new RegisterRequest(
 				"owner@example.com",
 				"Password1",
@@ -121,10 +125,59 @@ class AuthServiceTest {
 				"Chris Nelson"
 		);
 
-		when(userRepository.existsByEmail("owner@example.com")).thenReturn(true);
+		User existing = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+		existing.verifyEmail();
+
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(existing));
 
 		assertThrows(EmailAlreadyExistsException.class, () -> authService.register(request));
 		verify(userRepository, never()).save(any());
+		verify(emailVerificationService, never()).issue(any());
+	}
+
+	@Test
+	void register_reissuesOtpForUnverifiedEmail() {
+		RegisterRequest request = new RegisterRequest(
+				"owner@example.com",
+				"NewPass1",
+				"New Shop",
+				"New Owner"
+		);
+
+		// An account exists but was never verified — re-registering refreshes it and resends a code.
+		User existing = new User("owner@example.com", "old-encoded", "Old Owner", "Old Shop");
+
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(existing));
+		when(passwordEncoder.encode("NewPass1")).thenReturn("new-encoded");
+		when(emailVerificationService.issue(existing)).thenReturn("654321");
+
+		var response = authService.register(request);
+
+		assertEquals("654321", response.devOtp());
+		assertEquals("new-encoded", existing.getPassword());
+		verify(emailService).sendVerificationOtpEmail(eq("owner@example.com"), eq("654321"));
+		verify(userRepository, never()).save(any());
+	}
+
+	@Test
+	void verifyOtp_confirmsCodeAndReturnsTokens() {
+		User user = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+
+		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+		when(jwtService.generateAccessToken(any(), anyString(), any())).thenReturn("access");
+		when(jwtService.generateRefreshToken(any(), anyString(), any(UUID.class))).thenReturn("refresh");
+		when(userMapper.toResponse(user)).thenReturn(
+				new UserResponse(user.getId(), user.getEmail(), "Chris Nelson", "Nexora Shop", Instant.now())
+		);
+
+		var response = authService.verifyOtp(
+				new com.project.NexoraBackend.nexora.auth.dto.VerifyOtpRequest("owner@example.com", "123456")
+		);
+
+		assertEquals("access", response.accessToken());
+		assertTrue(user.isEmailVerified());
+		verify(emailVerificationService).verify(user, "123456");
+		verify(refreshTokenService).issue(eq(user), any(UUID.class));
 	}
 
 	@Test
@@ -222,6 +275,7 @@ class AuthServiceTest {
 	@Test
 	void forgotPassword_issuesTokenAndEmailsLink_whenAccountActive() {
 		User user = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+		user.verifyEmail(); // only verified (active) accounts can reset their password
 
 		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
 		when(passwordResetTokenService.issue(user)).thenReturn("raw-token-123");
@@ -238,6 +292,7 @@ class AuthServiceTest {
 	@Test
 	void forgotPassword_hidesLink_whenEmailDeliversToRecipient() {
 		User user = new User("owner@example.com", "encoded", "Chris Nelson", "Nexora Shop");
+		user.verifyEmail();
 
 		when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
 		when(passwordResetTokenService.issue(user)).thenReturn("raw-token-123");

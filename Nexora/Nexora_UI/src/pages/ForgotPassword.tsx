@@ -97,16 +97,16 @@ export default function ForgotPassword() {
         <img
           src="/nexora-logo.png"
           alt="Nexora"
-          className="w-20 h-20 object-contain mx-auto mb-4 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)]"
+          className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-4 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)] lg:hidden"
         />
 
-        <h1 className="text-4xl font-bold mb-2 text-white">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-white">
 
           Forgot Password
 
         </h1>
 
-        <p className="text-slate-300">
+        <p className="text-slate-300 text-sm sm:text-base">
 
           Enter your email to reset your password
 

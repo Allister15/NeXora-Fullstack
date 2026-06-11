@@ -9,6 +9,7 @@ import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
 import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.TaxSummaryResponse;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -41,5 +42,8 @@ public interface DashboardService {
 
 	/** Revenue + profit (extensible to N metrics) over the last {@code months} months. */
 	MetricSeriesResponse getRevenueProfitOverview(int months);
+
+	/** Tax analytics: transaction tax collected and estimated income-tax liability for the tax year. */
+	TaxSummaryResponse getTaxSummary();
 
 }

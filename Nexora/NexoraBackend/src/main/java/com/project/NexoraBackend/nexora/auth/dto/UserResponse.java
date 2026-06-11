@@ -9,4 +9,6 @@ public record UserResponse(
 		String ownerName,
 		String businessName,
 		Instant createdAt
-) { }
+)
+
+{ }

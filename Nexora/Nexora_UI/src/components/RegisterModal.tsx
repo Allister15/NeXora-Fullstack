@@ -50,26 +50,13 @@ export default function Register() {
                     password,
                 })
 
-            console.log(result)
-
-            localStorage.setItem(
-                "accessToken",
-                result.data.accessToken
-            )
-
-            localStorage.setItem(
-                "refreshToken",
-                result.data.refreshToken
-            )
-
-            localStorage.setItem(
-                "user",
-                JSON.stringify(
-                    result.data.user
-                )
-            )
-
-            navigate("/dashboard")
+            // No tokens yet — go verify the 6-digit code first.
+            navigate("/verify-otp", {
+                state: {
+                    email: result.data.email,
+                    devOtp: result.data.devOtp,
+                },
+            })
 
         } catch (err: any) {
 
@@ -88,9 +75,11 @@ export default function Register() {
 
         <div
             className="
-                w-[500px]
+                w-[min(92vw,500px)]
+                max-h-[90vh]
+                overflow-y-auto
                 rounded-3xl
-                p-8
+                p-6 sm:p-8
                 transition-all
                 duration-300
 

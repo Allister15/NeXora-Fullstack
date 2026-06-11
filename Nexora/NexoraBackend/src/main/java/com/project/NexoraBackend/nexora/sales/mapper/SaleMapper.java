@@ -19,6 +19,8 @@ public class SaleMapper {
 				sale.getQuantity(),
 				sellingPrice,
 				sale.getRevenue(),
+				sale.getTaxAmount(),
+				sale.getTaxRateApplied(),
 				sale.getProfit(),
 				sale.getCreatedAt()
 		);

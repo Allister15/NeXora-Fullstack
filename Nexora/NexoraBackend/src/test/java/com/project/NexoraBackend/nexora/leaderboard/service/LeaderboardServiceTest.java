@@ -6,14 +6,18 @@ import com.project.NexoraBackend.nexora.leaderboard.entity.LeaderboardEntry;
 import com.project.NexoraBackend.nexora.leaderboard.repository.LeaderboardEntryRepository;
 import com.project.NexoraBackend.nexora.leaderboard.service.impl.LeaderboardServiceImpl;
 import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardScoringStrategy;
+import com.project.NexoraBackend.nexora.leaderboard.strategy.LeaderboardStrategyRegistry;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,7 +33,26 @@ class LeaderboardServiceTest {
 	@Mock private LeaderboardEntryRepository leaderboardEntryRepository;
 	@Mock private UserRepository userRepository;
 	@Mock private LeaderboardScoringStrategy scoringStrategy;
-	@InjectMocks private LeaderboardServiceImpl leaderboardService;
+	@Mock private LeaderboardStrategyRegistry strategyRegistry;
+
+	// LeaderboardServiceImpl needs a business-zone Clock (see BusinessTimeConfig);
+	// a fixed clock keeps "today" deterministic in tests. Built manually rather than
+	// via @InjectMocks because the Clock is a real value, not a mock.
+	private final Clock clock =
+			Clock.fixed(Instant.parse("2026-01-15T00:00:00Z"), ZoneOffset.UTC);
+
+	private LeaderboardServiceImpl leaderboardService;
+
+	@BeforeEach
+	void setUp() {
+		leaderboardService = new LeaderboardServiceImpl(
+				leaderboardEntryRepository,
+				userRepository,
+				scoringStrategy,
+				strategyRegistry,
+				clock
+		);
+	}
 
 	@Test
 	void rebuildLeaderboard_ranksEligibleUsersByScoreDescending() {

@@ -76,6 +76,105 @@ export async function registerUser(
   return result
 }
 
+// Persist the access/refresh tokens + user returned by login or OTP verification.
+export function persistSession(
+  data: {
+    accessToken: string
+    refreshToken: string
+    user: unknown
+  }
+) {
+  localStorage.setItem(
+    "accessToken",
+    data.accessToken
+  )
+
+  localStorage.setItem(
+    "refreshToken",
+    data.refreshToken
+  )
+
+  localStorage.setItem(
+    "user",
+    JSON.stringify(data.user)
+  )
+}
+
+// Confirm the 6-digit registration OTP. On success the account is activated and
+// the backend returns the token pair, which we persist (the user is now logged in).
+export async function verifyOtp(
+  email: string,
+  otp: string
+) {
+
+  const response = await fetch(
+    `${BASE_URL}/auth/verify-otp`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+
+      body: JSON.stringify({
+        email,
+        otp,
+      }),
+    }
+  )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Verification failed"
+    )
+  }
+
+  persistSession(result.data)
+
+  return result
+}
+
+// Request a fresh OTP for an account still awaiting verification.
+export async function resendOtp(
+  email: string
+) {
+
+  const response = await fetch(
+    `${BASE_URL}/auth/resend-otp`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+
+      body: JSON.stringify({
+        email,
+      }),
+    }
+  )
+
+  const result =
+    await response.json()
+
+  if (!response.ok) {
+
+    throw new Error(
+      result.message ||
+      "Failed to resend code"
+    )
+  }
+
+  return result
+}
+
 export async function logoutUser(
   refreshToken: string
 ) {

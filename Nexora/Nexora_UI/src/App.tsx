@@ -9,9 +9,11 @@ import Leaderboard from "./pages/Leaderboard"
 import Profile from "./pages/Profile"
 import Admin from "./pages/Admin"
 import Campers from "./pages/Campers"
+import TaxSettings from "./pages/TaxSettings"
 
 import Login from "./pages/Login"
 import Register from "./pages/Register"
+import VerifyOtp from "./pages/VerifyOtp"
 import ForgotPassword from "./pages/ForgotPassword"
 import ResetPassword from "./pages/ResetPassword"
 
@@ -42,6 +44,11 @@ export default function App() {
       <Route
         path="/register"
         element={<Register />}
+      />
+
+      <Route
+        path="/verify-otp"
+        element={<VerifyOtp />}
       />
 
       <Route
@@ -115,6 +122,15 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Profile />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/tax-settings"
+        element={
+          <ProtectedRoute>
+            <TaxSettings />
           </ProtectedRoute>
         }
       />

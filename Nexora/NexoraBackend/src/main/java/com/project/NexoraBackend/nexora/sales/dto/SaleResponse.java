@@ -14,6 +14,8 @@ public record SaleResponse(
 		int quantity,
 		BigDecimal sellingPrice,
 		BigDecimal revenue,
+		BigDecimal taxAmount,
+		BigDecimal taxRateApplied,
 		BigDecimal profit,
 		Instant createdAt
 ) {

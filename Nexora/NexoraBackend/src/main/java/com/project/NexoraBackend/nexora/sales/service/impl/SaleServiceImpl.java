@@ -15,6 +15,9 @@ import com.project.NexoraBackend.nexora.sales.mapper.SaleMapper;
 import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
 import com.project.NexoraBackend.nexora.sales.service.SaleService;
 import com.project.NexoraBackend.nexora.shared.exception.ResourceNotFoundException;
+import com.project.NexoraBackend.nexora.tax.dto.TransactionTaxResult;
+import com.project.NexoraBackend.nexora.tax.entity.MerchantTaxProfile;
+import com.project.NexoraBackend.nexora.tax.service.TaxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // Records sales and computes their revenue/profit. After saving, it publishes a
@@ -36,6 +40,7 @@ public class SaleServiceImpl implements SaleService {
 	private final SaleMapper saleMapper;
 	private final SecurityContextHelper securityContextHelper;
 	private final ApplicationEventPublisher eventPublisher;
+	private final TaxService taxService;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -62,21 +67,29 @@ public class SaleServiceImpl implements SaleService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
 
-		BigDecimal revenue = request.sellingPrice().multiply(BigDecimal.valueOf(request.quantity()));
-		BigDecimal profit = SaleTransaction.calculateProfit(
-				request.sellingPrice(),
-				product.getCostPrice(),
-				request.quantity()
-		);
+		BigDecimal grossRevenue = request.sellingPrice().multiply(BigDecimal.valueOf(request.quantity()));
+		BigDecimal costOfGoods = product.getCostPrice().multiply(BigDecimal.valueOf(request.quantity()));
+
+		// Resolve the tenant's transaction tax (VAT / percentage tax) under their active tax
+		// profile. With no profile configured, no tax is applied and behaviour is unchanged.
+		// When a profile exists, the tax is isolated, deducted from revenue (if inclusive), and
+		// the resulting net revenue drives profit — all frozen as a snapshot on the sale.
+		Optional<MerchantTaxProfile> taxProfile = taxService.findProfile(userId);
+		TransactionTaxResult tax = taxProfile
+				.map(profile -> taxService.computeTransactionTax(profile, grossRevenue))
+				.orElseGet(() -> TransactionTaxResult.none(grossRevenue));
+
+		BigDecimal profit = tax.netAmount().subtract(costOfGoods);
 
 		SaleTransaction sale = new SaleTransaction(
 				user,
 				product,
 				request.quantity(),
-				revenue,
+				grossRevenue,
 				profit,
 				request.transactionDate()
 		);
+		sale.applyTransactionTax(tax.taxAmount(), tax.rateApplied());
 
 		SaleTransaction savedSale = saleTransactionRepository.save(sale);
 		eventPublisher.publishEvent(new SaleRecordedEvent(product, request.quantity()));

@@ -21,6 +21,7 @@ import {
   Wallet,
   Bell,
   ShieldCheck,
+  Landmark,
   Menu,
   X,
 } from "lucide-react"
@@ -165,6 +166,12 @@ export default function MainLayout({
       name: "Expenses",
       path: "/expenses",
       icon: <Wallet size={22} />,
+    },
+
+    {
+      name: "Taxes",
+      path: "/tax-settings",
+      icon: <Landmark size={22} />,
     },
 
     {

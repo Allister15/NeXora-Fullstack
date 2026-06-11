@@ -13,6 +13,8 @@ import com.project.NexoraBackend.nexora.sales.event.SaleRecordedEvent;
 import com.project.NexoraBackend.nexora.sales.exception.InsufficientStockException;
 import com.project.NexoraBackend.nexora.sales.mapper.SaleMapper;
 import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
+import com.project.NexoraBackend.nexora.tax.entity.MerchantTaxProfile;
+import com.project.NexoraBackend.nexora.tax.service.TaxService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -55,6 +57,9 @@ class SaleServiceTest {
 	@Mock
 	private ApplicationEventPublisher eventPublisher;
 
+	@Mock
+	private TaxService taxService;
+
 	@InjectMocks
 	private SaleServiceImpl saleService;
 
@@ -85,6 +90,8 @@ class SaleServiceTest {
 		when(securityContextHelper.getCurrentUserId()).thenReturn(userId);
 		when(productRepository.findByIdAndUser_Id(productId, userId)).thenReturn(Optional.of(product));
 		when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+		// No tax profile configured → no transaction tax is applied (unchanged behaviour).
+		when(taxService.findProfile(userId)).thenReturn(Optional.<MerchantTaxProfile>empty());
 		when(saleTransactionRepository.save(any(SaleTransaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(saleMapper.toResponse(any(SaleTransaction.class), any(BigDecimal.class))).thenReturn(
 				new SaleResponse(
@@ -96,12 +103,20 @@ class SaleServiceTest {
 						3,
 						new BigDecimal("150"),
 						new BigDecimal("450"),
+						BigDecimal.ZERO,
+						BigDecimal.ZERO,
 						new BigDecimal("210"),
 						Instant.now()
 				)
 		);
 
 		saleService.recordSale(request);
+
+		// With no tax profile, profit = gross revenue − cost of goods = 450 − (80 × 3) = 210.
+		ArgumentCaptor<SaleTransaction> saleCaptor = ArgumentCaptor.forClass(SaleTransaction.class);
+		verify(saleTransactionRepository).save(saleCaptor.capture());
+		assertEquals(0, new BigDecimal("210").compareTo(saleCaptor.getValue().getProfit()));
+		assertEquals(0, BigDecimal.ZERO.compareTo(saleCaptor.getValue().getTaxAmount()));
 
 		ArgumentCaptor<SaleRecordedEvent> eventCaptor = ArgumentCaptor.forClass(SaleRecordedEvent.class);
 		verify(eventPublisher).publishEvent(eventCaptor.capture());

@@ -6,8 +6,11 @@ import com.project.NexoraBackend.nexora.auth.dto.ForgotPasswordResponse;
 import com.project.NexoraBackend.nexora.auth.dto.LoginRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RefreshTokenRequest;
 import com.project.NexoraBackend.nexora.auth.dto.RegisterRequest;
+import com.project.NexoraBackend.nexora.auth.dto.RegisterResponse;
+import com.project.NexoraBackend.nexora.auth.dto.ResendOtpRequest;
 import com.project.NexoraBackend.nexora.auth.dto.ResetPasswordRequest;
 import com.project.NexoraBackend.nexora.auth.dto.UserResponse;
+import com.project.NexoraBackend.nexora.auth.dto.VerifyOtpRequest;
 import com.project.NexoraBackend.nexora.auth.service.AuthService;
 import com.project.NexoraBackend.nexora.shared.dto.ApiResponse;
 import jakarta.validation.Valid;
@@ -29,11 +32,26 @@ public class AuthController {
 
 	private final AuthService authService;
 
-	// Create a new account and immediately return access + refresh tokens (201 Created).
+	// Begin registration: validate the email, create an inactive account, and email a
+	// 6-digit OTP. No tokens are returned until the OTP is verified (201 Created).
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
-	public ApiResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-		return ApiResponse.ok("Registration successful", authService.register(request));
+	public ApiResponse<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
+		RegisterResponse response = authService.register(request);
+		return ApiResponse.ok(response.message(), response);
+	}
+
+	// Confirm the registration OTP, activate the account, and issue the token pair.
+	@PostMapping("/verify-otp")
+	public ApiResponse<AuthResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+		return ApiResponse.ok("Email verified successfully", authService.verifyOtp(request));
+	}
+
+	// Re-send a fresh registration OTP for an account still awaiting verification.
+	@PostMapping("/resend-otp")
+	public ApiResponse<RegisterResponse> resendOtp(@Valid @RequestBody ResendOtpRequest request) {
+		RegisterResponse response = authService.resendOtp(request);
+		return ApiResponse.ok(response.message(), response);
 	}
 
 	// Verify credentials and issue a fresh token pair.

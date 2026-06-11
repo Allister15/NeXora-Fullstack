@@ -23,6 +23,11 @@ public class LoggingEmailService implements EmailService {
 	}
 
 	@Override
+	public void sendVerificationOtpEmail(String toEmail, String otp) {
+		log.info("[EMAIL] Registration OTP for {} -> code: {}", toEmail, otp);
+	}
+
+	@Override
 	public boolean deliversToRecipient() {
 		return false;
 	}

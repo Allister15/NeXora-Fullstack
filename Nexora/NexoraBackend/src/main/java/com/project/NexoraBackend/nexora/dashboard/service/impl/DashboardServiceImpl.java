@@ -16,6 +16,8 @@ import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
 import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse.ProductSlice;
+import com.project.NexoraBackend.nexora.dashboard.dto.TaxSummaryResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.TaxSummaryResponse.TaxPeriodPoint;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.expenses.entity.Expense;
 import com.project.NexoraBackend.nexora.expenses.repository.ExpenseRepository;
@@ -23,19 +25,26 @@ import com.project.NexoraBackend.nexora.inventory.entity.Product;
 import com.project.NexoraBackend.nexora.inventory.repository.ProductRepository;
 import com.project.NexoraBackend.nexora.sales.entity.SaleTransaction;
 import com.project.NexoraBackend.nexora.sales.repository.SaleTransactionRepository;
+import com.project.NexoraBackend.nexora.tax.dto.IncomeTaxContext;
+import com.project.NexoraBackend.nexora.tax.dto.IncomeTaxResult;
+import com.project.NexoraBackend.nexora.tax.entity.MerchantTaxProfile;
+import com.project.NexoraBackend.nexora.tax.service.TaxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,6 +61,7 @@ public class DashboardServiceImpl implements DashboardService {
 	private final ExpenseRepository expenseRepository;
 	private final ProductRepository productRepository;
 	private final SecurityContextHelper securityContextHelper;
+	private final TaxService taxService;
 	// Business-zone clock so "today" rolls over at the user's local midnight
 	// instead of the JVM default (UTC on Railway). See BusinessTimeConfig.
 	private final Clock clock;
@@ -419,6 +429,125 @@ public class DashboardServiceImpl implements DashboardService {
 				new MetricSeries("netProfit", "Net Profit", netProfitValues)
 		);
 		return new MetricSeriesResponse(categories, series);
+	}
+
+	// Tax analytics for the current tax year. Transaction tax is summed from the frozen per-sale
+	// snapshots; income tax is estimated by the tenant's active TaxStrategy on the year's totals.
+	// Monthly/yearly history comes from a native EXTRACT aggregation.
+	@Override
+	@Transactional(readOnly = true)
+	public TaxSummaryResponse getTaxSummary() {
+		UUID userId = securityContextHelper.getCurrentUserId();
+		int year = LocalDate.now(clock).getYear();
+		LocalDate start = LocalDate.of(year, 1, 1);
+		LocalDate end = LocalDate.of(year, 12, 31);
+
+		BigDecimal grossRevenue = saleRepository.sumRevenueByUserBetween(userId, start, end);
+		BigDecimal transactionTax = saleRepository.sumTransactionTaxByUserBetween(userId, start, end);
+		BigDecimal netRevenue = grossRevenue.subtract(transactionTax);
+		// Stored profit is already net of transaction tax: netRevenue − cost of goods sold.
+		// That makes it the "gross income" base for MCIT.
+		BigDecimal grossIncome = saleRepository.sumProfitByUserBetween(userId, start, end);
+		BigDecimal totalExpenses = expenseRepository.sumAmountByUserBetween(userId, start, end);
+		BigDecimal preTaxNetProfit = grossIncome.subtract(totalExpenses);
+
+		Optional<MerchantTaxProfile> profileOpt = taxService.findProfile(userId);
+
+		BigDecimal estimatedIncomeTax = BigDecimal.ZERO;
+		String basis = "No tax profile configured";
+		String entityType = "—";
+		String regime = "—";
+		boolean configured = false;
+
+		if (profileOpt.isPresent()) {
+			MerchantTaxProfile profile = profileOpt.get();
+			configured = true;
+			entityType = profile.getEntityType().name();
+			regime = profile.getTaxRegime().name();
+
+			IncomeTaxContext context = new IncomeTaxContext(
+					netRevenue, grossIncome, preTaxNetProfit, profile.getAssetValue());
+			IncomeTaxResult incomeTax = taxService.computeIncomeTax(profile, context);
+			estimatedIncomeTax = incomeTax.taxDue();
+			basis = incomeTax.basis();
+		}
+
+		BigDecimal afterTaxNetProfit = preTaxNetProfit.subtract(estimatedIncomeTax);
+
+		List<Object[]> rows = saleRepository.aggregateMonthlyTax(userId);
+
+		return new TaxSummaryResponse(
+				year,
+				configured,
+				entityType,
+				regime,
+				basis,
+				scale2(grossRevenue),
+				scale2(netRevenue),
+				scale2(transactionTax),
+				scale2(preTaxNetProfit),
+				scale2(estimatedIncomeTax),
+				scale2(afterTaxNetProfit),
+				monthlyTaxPoints(rows, year),
+				yearlyTaxPoints(rows)
+		);
+	}
+
+	// Current-year months from the native aggregation.
+	private List<TaxPeriodPoint> monthlyTaxPoints(List<Object[]> rows, int year) {
+		List<TaxPeriodPoint> points = new ArrayList<>();
+		for (Object[] r : rows) {
+			int rowYear = toInt(r[0]);
+			if (rowYear != year) {
+				continue;
+			}
+			points.add(new TaxPeriodPoint(
+					String.format("%04d-%02d", rowYear, toInt(r[1])),
+					scale2(toBig(r[2])),
+					scale2(toBig(r[3])),
+					scale2(toBig(r[4]))
+			));
+		}
+		return points;
+	}
+
+	// All years rolled up from the native aggregation.
+	private List<TaxPeriodPoint> yearlyTaxPoints(List<Object[]> rows) {
+		Map<Integer, BigDecimal[]> byYear = new LinkedHashMap<>();
+		for (Object[] r : rows) {
+			int rowYear = toInt(r[0]);
+			BigDecimal[] acc = byYear.computeIfAbsent(rowYear,
+					k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
+			acc[0] = acc[0].add(toBig(r[2]));
+			acc[1] = acc[1].add(toBig(r[3]));
+			acc[2] = acc[2].add(toBig(r[4]));
+		}
+		return byYear.entrySet().stream()
+				.sorted(Map.Entry.comparingByKey())
+				.map(e -> new TaxPeriodPoint(
+						String.valueOf(e.getKey()),
+						scale2(e.getValue()[0]),
+						scale2(e.getValue()[1]),
+						scale2(e.getValue()[2])))
+				.toList();
+	}
+
+	private static int toInt(Object value) {
+		return ((Number) value).intValue();
+	}
+
+	private static BigDecimal toBig(Object value) {
+		if (value == null) {
+			return BigDecimal.ZERO;
+		}
+		if (value instanceof BigDecimal bd) {
+			return bd;
+		}
+		return new BigDecimal(value.toString());
+	}
+
+	private static BigDecimal scale2(BigDecimal value) {
+		return (value == null ? BigDecimal.ZERO : value).setScale(2, RoundingMode.HALF_UP);
 	}
 
 	// Mutable accumulator used by getProductBreakdown — class-private, kept here

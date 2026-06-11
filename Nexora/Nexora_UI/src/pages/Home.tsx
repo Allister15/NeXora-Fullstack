@@ -167,10 +167,10 @@ export default function Home() {
     <PublicLayout>
 
       {/* Hero Section */}
-      <section className="px-6 md:px-12 pb-12 min-h-[calc(100vh-88px)] flex flex-col justify-center transition-all duration-300">
+      <section className="px-4 sm:px-6 md:px-12 pb-12 min-h-[calc(100vh-88px)] flex flex-col justify-center transition-all duration-300">
 
         {/* Hero Container */}
-        <div className="relative overflow-hidden rounded-[3rem] h-[500px] bg-gradient-to-br from-[#cfe3ff] to-[#4da3ff] dark:from-[#0f172a] dark:to-[#1e3a8a] transition-all duration-300 shadow-[0_0_40px_rgba(0,0,0,0.08)]">
+        <div className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[3rem] min-h-[460px] md:h-[500px] bg-gradient-to-br from-[#cfe3ff] to-[#4da3ff] dark:from-[#0f172a] dark:to-[#1e3a8a] transition-all duration-300 shadow-[0_0_40px_rgba(0,0,0,0.08)]">
 
           {/* Background Image */}
           <img

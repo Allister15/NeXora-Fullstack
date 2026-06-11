@@ -10,6 +10,7 @@ import com.project.NexoraBackend.nexora.dashboard.dto.MonthComparisonResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.dto.PeriodSummaryResponse.PeriodMetrics;
 import com.project.NexoraBackend.nexora.dashboard.dto.ProductBreakdownResponse;
+import com.project.NexoraBackend.nexora.dashboard.dto.TaxSummaryResponse;
 import com.project.NexoraBackend.nexora.dashboard.service.DashboardService;
 import com.project.NexoraBackend.nexora.shared.dto.ApiResponse;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -87,6 +88,13 @@ public class DashboardController {
 			@RequestParam(defaultValue = "12") int months
 	) {
 		return ApiResponse.ok(dashboardService.getRevenueProfitOverview(months));
+	}
+
+	// Tax breakdown: transaction tax collected vs. net revenue, and estimated income
+	// tax vs. after-tax profit, plus monthly/yearly tax history.
+	@GetMapping("/tax-summary")
+	public ApiResponse<TaxSummaryResponse> getTaxSummary() {
+		return ApiResponse.ok(dashboardService.getTaxSummary());
 	}
 
 }

@@ -1,10 +1,14 @@
 package com.project.NexoraBackend.nexora.email.service.impl;
 
 import com.project.NexoraBackend.nexora.email.service.EmailService;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,8 +45,61 @@ public class SmtpEmailService implements EmailService {
 	}
 
 	@Override
+	public void sendVerificationOtpEmail(String toEmail, String otp) {
+		try {
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+			// multipart=true is required so setText(plain, html) can attach BOTH an
+			// alternative plain-text part and the HTML part.
+			MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+			helper.setFrom(from);
+			helper.setTo(toEmail);
+			helper.setSubject("Your Nexora verification code: " + otp);
+			helper.setText(buildOtpPlainText(otp), buildOtpHtml(otp));
+			mailSender.send(mimeMessage);
+		}
+		catch (MessagingException e) {
+			// Surface as a MailException so callers/handler treat it like any other send failure.
+			throw new MailSendFailedException("Failed to build verification email", e);
+		}
+	}
+
+	@Override
 	public boolean deliversToRecipient() {
 		return true;
+	}
+
+	private String buildOtpPlainText(String otp) {
+		return "Welcome to Nexora!\n\n"
+				+ "Your 6-digit verification code is: " + otp + "\n\n"
+				+ "Enter it on the verification screen to activate your account. "
+				+ "The code expires shortly.\n\n"
+				+ "If you did not create a Nexora account, you can safely ignore this email.";
+	}
+
+	private String buildOtpHtml(String otp) {
+		return """
+				<div style="margin:0;padding:32px;background:#0b1120;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+				  <div style="max-width:480px;margin:0 auto;background:#0f172a;border:1px solid rgba(6,182,212,0.25);border-radius:20px;padding:36px 32px;color:#e2e8f0;">
+				    <h1 style="margin:0 0 8px;font-size:22px;color:#ffffff;">Verify your email</h1>
+				    <p style="margin:0 0 24px;font-size:14px;color:#94a3b8;line-height:1.6;">
+				      Welcome to <strong style="color:#22d3ee;">Nexora</strong>. Enter the code below to activate your account.
+				    </p>
+				    <div style="text-align:center;background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.3);border-radius:16px;padding:20px;margin-bottom:24px;">
+				      <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#22d3ee;">%s</span>
+				    </div>
+				    <p style="margin:0;font-size:12px;color:#64748b;line-height:1.6;">
+				      This code expires shortly. If you did not create a Nexora account, you can safely ignore this email.
+				    </p>
+				  </div>
+				</div>
+				""".formatted(otp);
+	}
+
+	// Small adapter so an email-build failure participates in the MailException hierarchy.
+	private static final class MailSendFailedException extends MailException {
+		MailSendFailedException(String msg, Throwable cause) {
+			super(msg, cause);
+		}
 	}
 
 }

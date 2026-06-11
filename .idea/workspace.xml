@@ -6,12 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="bcf7cc0e-6f09-4b09-863f-babb8419a0a6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/demo/seeder/DemoDataSeeder.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/PageWrapper.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/PageWrapper.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/layouts/MainLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/utils/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/utils/auth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/dto/UserResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/dto/UserResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -170,7 +166,8 @@
       <workItem from="1780675364670" duration="3823000" />
       <workItem from="1780710479898" duration="817000" />
       <workItem from="1780712079485" duration="1748000" />
-      <workItem from="1780748856268" duration="353000" />
+      <workItem from="1780748856268" duration="1912000" />
+      <workItem from="1780848080153" duration="632000" />
     </task>
     <servers />
   </component>

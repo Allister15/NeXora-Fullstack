@@ -12,6 +12,7 @@ import {
 
 import {
     loginUser,
+    persistSession,
 } from "../services/authService"
 
 export default function Login() {
@@ -51,31 +52,28 @@ export default function Login() {
                     password,
                 })
 
-            localStorage.setItem(
-                "accessToken",
-                result.data.accessToken
-            )
-
-            localStorage.setItem(
-                "refreshToken",
-                result.data.refreshToken
-            )
-
-            localStorage.setItem(
-                "user",
-                JSON.stringify(
-                    result.data.user
-                )
-            )
+            persistSession(result.data)
 
             navigate("/dashboard")
 
         } catch (err: any) {
 
-            setError(
-                err.message ||
-                "Login failed"
-            )
+            const message =
+                err.message || "Login failed"
+
+            // Unverified account → route to the OTP screen instead of erroring.
+            if (
+                message
+                    .toLowerCase()
+                    .includes("verify")
+            ) {
+                navigate("/verify-otp", {
+                    state: { email },
+                })
+                return
+            }
+
+            setError(message)
 
         } finally {
 
@@ -87,9 +85,11 @@ export default function Login() {
 
         <div
             className="
-                w-[550px]
+                w-[min(92vw,550px)]
+                max-h-[90vh]
+                overflow-y-auto
                 rounded-3xl
-                p-12
+                p-6 sm:p-10 md:p-12
                 transition-all
                 duration-300
 
@@ -128,8 +128,8 @@ export default function Login() {
                         alt="Nexora"
                         className="
                             relative
-                            w-24
-                            h-24
+                            w-16 h-16
+                            sm:w-24 sm:h-24
                             object-contain
                             drop-shadow-[0_0_20px_rgba(59,130,246,0.4)]
                             "
