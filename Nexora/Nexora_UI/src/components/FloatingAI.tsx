@@ -281,9 +281,9 @@ export default function FloatingAI() {
 
         <div
           ref={panelRef}
-          className={`fixed bottom-24 left-3 right-3 sm:left-auto sm:right-6 z-[9998] w-auto ${expanded
-            ? "sm:w-[min(92vw,640px)] h-[min(85vh,760px)]"
-            : "sm:w-[360px] h-[min(70vh,520px)]"
+          className={`fixed bottom-24 left-3 right-3 sm:left-auto sm:right-6 z-[9998] w-auto h-[70vh] sm:h-auto ${expanded
+            ? "sm:w-[min(92vw,640px)] sm:h-[min(85vh,760px)]"
+            : "sm:w-[360px] sm:h-[min(70vh,520px)]"
             } rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 transition-all duration-300`}
         >
 
@@ -326,11 +326,12 @@ export default function FloatingAI() {
                 <SquarePen size={16} />
               </button>
 
-              {/* Expand / collapse toggle */}
+              {/* Expand / collapse toggle — hidden on mobile, where the panel is
+                  already full-width and a fullscreen toggle adds nothing. */}
               <button
                 onClick={() => setExpanded(!expanded)}
                 title={expanded ? "Shrink panel" : "Expand panel"}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
+                className="hidden sm:flex w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
               >
                 {expanded ? (
                   <Minimize2 size={16} />
