@@ -58,6 +58,50 @@ export default function FloatingAI() {
   const messagesEndRef =
     useRef<HTMLDivElement | null>(null)
 
+  const panelRef =
+    useRef<HTMLDivElement | null>(null)
+
+  const buttonRef =
+    useRef<HTMLButtonElement | null>(null)
+
+  // Close the chat when clicking/tapping outside the panel (but not on the toggle button).
+  useEffect(() => {
+    if (!open) return
+
+    function onPointerDown(e: PointerEvent) {
+      const target = e.target as Node
+      if (panelRef.current?.contains(target)) return
+      if (buttonRef.current?.contains(target)) return
+      setOpen(false)
+    }
+
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => document.removeEventListener("pointerdown", onPointerDown)
+  }, [open])
+
+  // Mutual exclusion with the Business Tools panel — only one floating panel open at a time.
+  useEffect(() => {
+    function onOtherPanelOpen(e: Event) {
+      if ((e as CustomEvent).detail !== "ai") {
+        setOpen(false)
+      }
+    }
+    window.addEventListener("nexora:floating-panel", onOtherPanelOpen)
+    return () => window.removeEventListener("nexora:floating-panel", onOtherPanelOpen)
+  }, [])
+
+  function togglePanel() {
+    setOpen((prev) => {
+      const next = !prev
+      if (next) {
+        window.dispatchEvent(
+          new CustomEvent("nexora:floating-panel", { detail: "ai" })
+        )
+      }
+      return next
+    })
+  }
+
   useEffect(() => {
 
     const savedSession =
@@ -236,9 +280,10 @@ export default function FloatingAI() {
       {open && (
 
         <div
-          className={`fixed bottom-24 right-6 z-[9998] ${expanded
-            ? "w-[min(92vw,640px)] h-[min(85vh,760px)]"
-            : "w-[360px] h-[520px]"
+          ref={panelRef}
+          className={`fixed bottom-24 left-3 right-3 sm:left-auto sm:right-6 z-[9998] w-auto ${expanded
+            ? "sm:w-[min(92vw,640px)] h-[min(85vh,760px)]"
+            : "sm:w-[360px] h-[min(70vh,520px)]"
             } rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 transition-all duration-300`}
         >
 
@@ -470,9 +515,8 @@ export default function FloatingAI() {
 
       {/* Floating Button */}
       <button
-        onClick={() =>
-          setOpen(!open)
-        }
+        ref={buttonRef}
+        onClick={togglePanel}
         className={`
           fixed bottom-6 right-6 z-[9999]
           w-14 h-14 rounded-full

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
   Calculator,
@@ -34,6 +34,50 @@ export default function FloatingTools() {
 
   const [open, setOpen] =
     useState(false)
+
+  const panelRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  // Close the panel when clicking/tapping anywhere outside it (but not on the
+  // toggle button, which handles its own open/close).
+  useEffect(() => {
+    if (!open) return
+
+    function onPointerDown(e: PointerEvent) {
+      const target = e.target as Node
+      if (panelRef.current?.contains(target)) return
+      if (buttonRef.current?.contains(target)) return
+      setOpen(false)
+    }
+
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => document.removeEventListener("pointerdown", onPointerDown)
+  }, [open])
+
+  // Only one floating panel may be open at a time. Opening this one broadcasts an
+  // event; the AI panel listens for the same event and closes itself (and vice versa),
+  // so the two windows can never overlap.
+  useEffect(() => {
+    function onOtherPanelOpen(e: Event) {
+      if ((e as CustomEvent).detail !== "tools") {
+        setOpen(false)
+      }
+    }
+    window.addEventListener("nexora:floating-panel", onOtherPanelOpen)
+    return () => window.removeEventListener("nexora:floating-panel", onOtherPanelOpen)
+  }, [])
+
+  function togglePanel() {
+    setOpen((prev) => {
+      const next = !prev
+      if (next) {
+        window.dispatchEvent(
+          new CustomEvent("nexora:floating-panel", { detail: "tools" })
+        )
+      }
+      return next
+    })
+  }
 
   const [tab, setTab] =
     useState<Tab>("profit")
@@ -194,7 +238,10 @@ export default function FloatingTools() {
       {/* Tools Window */}
       {open && (
 
-        <div className="fixed bottom-24 right-24 z-[9998] w-[360px] max-h-[560px] rounded-3xl overflow-hidden border border-emerald-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(16,185,129,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div
+          ref={panelRef}
+          className="fixed bottom-24 left-3 right-3 sm:left-auto sm:right-24 z-[9998] w-auto sm:w-[360px] max-h-[70vh] sm:max-h-[560px] rounded-3xl overflow-hidden border border-emerald-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(16,185,129,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-300"
+        >
 
           {/* Header */}
           <div className="flex items-center gap-3 p-4 border-b border-black/10 dark:border-emerald-500/10">
@@ -427,7 +474,8 @@ export default function FloatingTools() {
 
       {/* Floating Button (left of the AI button) */}
       <button
-        onClick={() => setOpen(!open)}
+        ref={buttonRef}
+        onClick={togglePanel}
         className={`
           fixed bottom-6 right-24 z-[9999]
           w-14 h-14 rounded-full

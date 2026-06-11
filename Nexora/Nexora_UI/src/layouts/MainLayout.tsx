@@ -24,6 +24,8 @@ import {
   Landmark,
   Menu,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
 
 import FloatingAI from "../components/FloatingAI"
@@ -67,6 +69,10 @@ export default function MainLayout({
 
   // Desktop hover state.
   const [collapsed, setCollapsed] = useState(true)
+
+  // Pinned-open state — a tap toggle so touch/tablet users can expand the rail
+  // without a mouse to hover with. Keeps the sidebar expanded regardless of hover.
+  const [pinned, setPinned] = useState(false)
 
   // Mobile drawer state — independent of hover collapse.
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -197,8 +203,11 @@ export default function MainLayout({
       : []),
   ]
 
-  // On mobile the drawer is always rendered "expanded"; collapse is desktop-only.
-  const expanded = mobileOpen || !collapsed
+  // On mobile the drawer is always rendered "expanded". On desktop/tablet the rail
+  // is expanded while hovered (mouse) OR pinned open (tap toggle).
+  const expanded = mobileOpen || pinned || !collapsed
+  // Whether the desktop/tablet rail occupies its full width (drives the content margin).
+  const desktopExpanded = pinned || !collapsed
 
   return (
 
@@ -245,6 +254,18 @@ export default function MainLayout({
               className="w-11 h-11 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-500 hover:bg-black/5 dark:hover:bg-white/5"
             >
               <X size={20} />
+            </button>
+          </div>
+
+          {/* Pin / expand toggle — desktop & tablet. Lets touch users expand the rail
+              (hover alone never fires on a tablet). */}
+          <div className={`hidden md:flex mb-3 ${expanded ? "justify-end" : "justify-center"}`}>
+            <button
+              onClick={() => setPinned((p) => !p)}
+              aria-label={desktopExpanded ? "Collapse sidebar" : "Expand sidebar"}
+              className="w-10 h-10 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-center text-slate-500 hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+            >
+              {desktopExpanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
             </button>
           </div>
 
@@ -409,28 +430,25 @@ export default function MainLayout({
 
           ml-0
           md:ml-24
-          ${!collapsed ? "md:ml-72" : ""}
+          ${desktopExpanded ? "md:ml-72" : ""}
         `}
       >
 
-        {/* Top bar — hamburger on mobile, bell on every screen. */}
-        <div className="flex items-center justify-between mb-6 md:hidden gap-2">
-
+        {/* Hamburger — mobile only, fixed top-left so it stays put while scrolling
+            (mirrors the fixed bell). Hidden while the drawer is open, which has its
+            own close button. */}
+        {!mobileOpen && (
           <button
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="w-11 h-11 rounded-2xl bg-white dark:bg-[#0f172a] border border-black/10 dark:border-white/10 flex items-center justify-center"
+            className="md:hidden fixed top-4 left-4 z-[60] w-11 h-11 rounded-2xl bg-white dark:bg-[#0f172a] border border-black/10 dark:border-white/10 flex items-center justify-center shadow-sm"
           >
             <Menu size={22} />
           </button>
+        )}
 
-          {/* Spacer keeps the bell aligned right on mobile */}
-          <div />
-
-        </div>
-
-        {/* Spacer reserving the (fixed) bell's height on desktop only */}
-        <div className="hidden md:block h-12 mb-6" />
+        {/* Spacer reserving the height of the fixed hamburger / bell on all screens. */}
+        <div className="h-12 mb-6" />
 
         {/* Bell — fixed top-right on all screens, away from the hamburger */}
         <div className="fixed top-4 right-4 sm:top-6 sm:right-8 z-[60]">
