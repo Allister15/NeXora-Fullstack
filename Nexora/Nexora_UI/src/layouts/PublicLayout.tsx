@@ -113,6 +113,11 @@ export default function PublicLayout({
 
         {children}
 
+        {/* Footer — basic copyright, shown on every page using this layout */}
+        <footer className="relative z-10 px-4 sm:px-8 py-5 mt-10 border-t border-black/10 dark:border-white/10 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+          © {new Date().getFullYear()} Nexora. All rights reserved.
+        </footer>
+
       </main>
 
       {showLogin && (

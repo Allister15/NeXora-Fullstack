@@ -117,6 +117,11 @@ export default function AuthLayout({
 
       </div>
 
+      {/* Footer — basic copyright, shown on every page using this layout */}
+      <footer className="absolute bottom-4 inset-x-0 z-10 text-center text-xs text-slate-400">
+        © {new Date().getFullYear()} Nexora. All rights reserved.
+      </footer>
+
     </div>
 
   )

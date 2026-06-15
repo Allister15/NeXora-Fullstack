@@ -543,6 +543,13 @@ export default function MainLayout({
 
         {children}
 
+        {/* Footer — basic copyright, shown on every page using this layout.
+            Extra bottom padding on small screens keeps it clear of the
+            floating AI / tools buttons. */}
+        <footer className="mt-10 pt-4 pb-20 md:pb-4 border-t border-black/10 dark:border-white/10 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+          © {new Date().getFullYear()} Nexora. All rights reserved.
+        </footer>
+
       </main>
 
       {/* Floating Tools (Profit Simulator + Margin Calculator) */}
