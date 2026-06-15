@@ -1,9 +1,0 @@
-target/
-*.iml
-.idea/
-.vscode/
-.git/
-.gitignore
-HELP.md
-README.md
-docker-compose.yml
