@@ -6,7 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="bcf7cc0e-6f09-4b09-863f-babb8419a0a6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/server/wrangler.jsonc" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/server/wrangler.jsonc" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -173,6 +173,7 @@
       <workItem from="1781505519393" duration="1053000" />
       <workItem from="1781523460317" duration="580000" />
       <workItem from="1781538013296" duration="5379000" />
+      <workItem from="1781548054370" duration="1249000" />
     </task>
     <servers />
   </component>
