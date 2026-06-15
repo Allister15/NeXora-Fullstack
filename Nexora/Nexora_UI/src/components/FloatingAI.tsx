@@ -281,9 +281,9 @@ export default function FloatingAI() {
 
         <div
           ref={panelRef}
-          className={`fixed bottom-24 left-3 right-3 sm:left-auto sm:right-6 z-[9998] w-auto h-[70vh] sm:h-auto ${expanded
+          className={`fixed bottom-24 left-3 right-3 sm:left-auto sm:right-6 z-[9998] w-auto h-[70vh] max-h-[calc(100dvh-7rem)] ${expanded
             ? "sm:w-[min(92vw,640px)] sm:h-[min(85vh,760px)]"
-            : "sm:w-[360px] sm:h-[min(70vh,520px)]"
+            : "sm:w-[400px] sm:h-[600px]"
             } rounded-3xl overflow-hidden border border-cyan-500/20 bg-white dark:bg-[#081028]/90 backdrop-blur-2xl shadow-[0_0_40px_rgba(6,182,212,0.25)] flex flex-col animate-in fade-in slide-in-from-bottom-5 transition-all duration-300`}
         >
 
@@ -344,8 +344,10 @@ export default function FloatingAI() {
 
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-4">
+          {/* Messages — min-h-0 lets this flex child actually scroll instead of
+              growing to fit tall content (e.g. big markdown tables) and pushing
+              the panel off-screen. */}
+          <div className="flex-1 min-h-0 p-4 overflow-y-auto flex flex-col gap-4">
 
             {messages.length === 0 && (
 
@@ -402,13 +404,13 @@ export default function FloatingAI() {
 
                 ) : (
 
-                  <div className="flex flex-col gap-2 leading-relaxed [&_a]:text-cyan-400 [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs">
+                  <div className="flex flex-col gap-2 min-w-0 leading-relaxed [&_a]:text-cyan-400 [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs">
 
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={{
                         strong: ({ children }) => (
-                          <strong className="font-semibold text-white">
+                          <strong className="font-semibold text-slate-900 dark:text-white">
                             {children}
                           </strong>
                         ),
@@ -428,19 +430,38 @@ export default function FloatingAI() {
                           </li>
                         ),
                         h1: ({ children }) => (
-                          <h1 className="text-base font-semibold text-white">
+                          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
                             {children}
                           </h1>
                         ),
                         h2: ({ children }) => (
-                          <h2 className="text-sm font-semibold text-white">
+                          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                             {children}
                           </h2>
                         ),
                         h3: ({ children }) => (
-                          <h3 className="text-sm font-semibold text-white">
+                          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                             {children}
                           </h3>
+                        ),
+                        // Wide tables scroll horizontally inside the bubble
+                        // rather than overflowing the panel.
+                        table: ({ children }) => (
+                          <div className="max-w-full overflow-x-auto rounded-lg border border-black/10 dark:border-white/10">
+                            <table className="w-full text-xs border-collapse">
+                              {children}
+                            </table>
+                          </div>
+                        ),
+                        th: ({ children }) => (
+                          <th className="border border-black/10 dark:border-white/10 px-2 py-1 text-left font-semibold whitespace-nowrap">
+                            {children}
+                          </th>
+                        ),
+                        td: ({ children }) => (
+                          <td className="border border-black/10 dark:border-white/10 px-2 py-1 align-top">
+                            {children}
+                          </td>
                         ),
                       }}
                     >

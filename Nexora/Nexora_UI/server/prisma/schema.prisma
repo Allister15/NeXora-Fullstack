@@ -1,0 +1,238 @@
+generator client {
+  // Driver adapters (now GA) let Prisma run on the Cloudflare Workers runtime
+  // via the Neon serverless (HTTP) driver instead of a raw TCP connection.
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model camper_awards {
+  camper_id String  @db.Uuid
+  award     String  @db.VarChar(8)
+  campers   campers @relation(fields: [camper_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk3k50wm10a2f3gltfbd5csgxlg")
+
+  @@id([camper_id, award])
+  @@index([camper_id], map: "idx_camper_awards_camper_id")
+}
+
+model camper_batches {
+  id         String    @id @db.Uuid
+  created_at DateTime  @db.Timestamptz(6)
+  updated_at DateTime  @db.Timestamptz(6)
+  name       String    @db.VarChar(255)
+  user_id    String    @db.Uuid
+  users      users     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fko3qc3pw8phqhd3vhoo7l787nx")
+  campers    campers[]
+
+  @@index([user_id], map: "idx_camper_batches_user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model campers {
+  id             String          @id @db.Uuid
+  created_at     DateTime        @db.Timestamptz(6)
+  updated_at     DateTime        @db.Timestamptz(6)
+  age            Int
+  award          String          @db.VarChar(8)
+  name           String          @db.VarChar(255)
+  picture_url    String?
+  sando_color    String          @db.VarChar(32)
+  sando_size     String          @db.VarChar(8)
+  skill_level    String          @db.VarChar(16)
+  batch_id       String          @db.Uuid
+  camper_awards  camper_awards[]
+  camper_batches camper_batches  @relation(fields: [batch_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkg1huhc422l4javfk6i5p4hhal")
+
+  @@index([batch_id], map: "idx_campers_batch_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model chat_messages {
+  id            String         @id @db.Uuid
+  created_at    DateTime       @db.Timestamptz(6)
+  updated_at    DateTime       @db.Timestamptz(6)
+  message       String         @db.VarChar(8000)
+  sender        String         @db.VarChar(255)
+  timestamp     DateTime       @db.Timestamptz(6)
+  session_id    String?        @db.Uuid
+  user_id       String         @db.Uuid
+  chat_sessions chat_sessions? @relation(fields: [session_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk3cpkdtwdxndrjhrx3gt9q5ux9")
+  users         users          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk6f0y4l43ihmgfswkgy9yrtjkh")
+
+  @@index([user_id], map: "idx_chat_messages_user_id")
+}
+
+model chat_sessions {
+  id            String          @id @db.Uuid
+  created_at    DateTime        @db.Timestamptz(6)
+  updated_at    DateTime        @db.Timestamptz(6)
+  user_id       String          @db.Uuid
+  chat_messages chat_messages[]
+  users         users           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk82ky97glaomlmhjqae1d0esmy")
+
+  @@index([user_id], map: "idx_chat_sessions_user_id")
+}
+
+model email_verification_tokens {
+  id            String   @id @db.Uuid
+  created_at    DateTime @db.Timestamptz(6)
+  updated_at    DateTime @db.Timestamptz(6)
+  attempt_count Int
+  expires_at    DateTime @db.Timestamptz(6)
+  otp_hash      String   @db.VarChar(128)
+  used          Boolean
+  user_id       String   @db.Uuid
+  users         users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fki1c4mmamlb8keqt74k4lrtwhc")
+
+  @@index([user_id], map: "idx_email_verification_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model expenses {
+  id          String   @id @db.Uuid
+  created_at  DateTime @db.Timestamptz(6)
+  updated_at  DateTime @db.Timestamptz(6)
+  amount      Decimal  @db.Decimal(19, 4)
+  category    String   @db.VarChar(255)
+  date        DateTime @db.Date
+  description String?  @db.VarChar(2000)
+  title       String   @db.VarChar(255)
+  user_id     String   @db.Uuid
+  users       users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkhpk0n2cbnfiuu5nrgl0ika3hq")
+
+  @@index([user_id], map: "idx_expenses_user_id")
+}
+
+model leaderboard_entries {
+  id         String   @id @db.Uuid
+  created_at DateTime @db.Timestamptz(6)
+  updated_at DateTime @db.Timestamptz(6)
+  rank       Int
+  score      Decimal  @db.Decimal(19, 4)
+  user_id    String   @unique(map: "idx_leaderboard_user_id") @db.Uuid
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk1xp9a2rpkpolc9rfh9sndp0d3")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model merchant_tax_profiles {
+  id             String   @id @db.Uuid
+  created_at     DateTime @db.Timestamptz(6)
+  updated_at     DateTime @db.Timestamptz(6)
+  asset_value    Decimal  @db.Decimal(19, 4)
+  entity_type    String   @db.VarChar(20)
+  tax_regime     String   @db.VarChar(24)
+  vat_registered Boolean
+  user_id        String   @unique(map: "idx_merchant_tax_profile_user") @db.Uuid
+  users          users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkoi3kty5quau026cq60cii9com")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model notifications {
+  id         String   @id @db.Uuid
+  created_at DateTime @db.Timestamptz(6)
+  updated_at DateTime @db.Timestamptz(6)
+  message    String   @db.VarChar(500)
+  is_read    Boolean
+  title      String   @db.VarChar(255)
+  type       String   @db.VarChar(255)
+  user_id    String   @db.Uuid
+
+  @@index([user_id], map: "idx_notifications_user_id")
+}
+
+model password_reset_tokens {
+  id         String   @id @db.Uuid
+  expires_at DateTime @db.Timestamptz(6)
+  token_hash String   @unique(map: "idx_password_reset_token_hash") @db.VarChar(128)
+  used       Boolean
+  user_id    String   @db.Uuid
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkk3ndxg5xp6v7wd4gjyusp15gq")
+}
+
+model products {
+  id                String         @id @db.Uuid
+  created_at        DateTime       @db.Timestamptz(6)
+  updated_at        DateTime       @db.Timestamptz(6)
+  category          String?        @db.VarChar(255)
+  cost_price        Decimal        @db.Decimal(19, 4)
+  description       String?        @db.VarChar(2000)
+  minimum_threshold Int
+  name              String         @db.VarChar(255)
+  quantity          Int
+  selling_price     Decimal        @db.Decimal(19, 4)
+  sku               String         @db.VarChar(255)
+  user_id           String         @db.Uuid
+  users             users          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkdb050tk37qryv15hd932626th")
+  transactions      transactions[]
+
+  @@index([sku], map: "idx_products_sku")
+  @@index([user_id], map: "idx_products_user_id")
+}
+
+model refresh_tokens {
+  id         String   @id @db.Uuid
+  expires_at DateTime @db.Timestamptz(6)
+  revoked    Boolean
+  user_id    String   @db.Uuid
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk1lih5y2npsf8u5o3vhdb9y0os")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model suspicious_activity_logs {
+  id         String   @id @db.Uuid
+  created_at DateTime @db.Timestamp(6)
+  reason     String   @db.VarChar(255)
+  severity   String   @db.VarChar(255)
+  user_id    String   @db.Uuid
+
+  @@index([user_id], map: "idx_suspicious_activity_user_id")
+}
+
+model transactions {
+  id               String   @id @db.Uuid
+  created_at       DateTime @db.Timestamptz(6)
+  updated_at       DateTime @db.Timestamptz(6)
+  date             DateTime @db.Date
+  profit           Decimal  @db.Decimal(19, 4)
+  quantity         Int
+  revenue          Decimal  @db.Decimal(19, 4)
+  product_id       String   @db.Uuid
+  user_id          String   @db.Uuid
+  tax_amount       Decimal  @default(0) @db.Decimal(19, 4)
+  tax_rate_applied Decimal  @default(0) @db.Decimal(19, 4)
+  products         products @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkcdpkn7bkq15bjvlw9mo46l9ft")
+  users            users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fkqwv7rmvc8va8rep7piikrojds")
+
+  @@index([user_id], map: "idx_transactions_user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                        String                      @id @db.Uuid
+  created_at                DateTime                    @db.Timestamptz(6)
+  updated_at                DateTime                    @db.Timestamptz(6)
+  business_name             String                      @db.VarChar(255)
+  email                     String                      @unique(map: "idx_users_email") @db.VarChar(255)
+  owner_name                String                      @db.VarChar(255)
+  password                  String                      @db.VarChar(255)
+  banned                    Boolean                     @default(false)
+  deleted                   Boolean                     @default(false)
+  role                      String                      @default("USER") @db.VarChar(20)
+  suspended                 Boolean                     @default(false)
+  email_verified            Boolean                     @default(true)
+  camper_batches            camper_batches[]
+  chat_messages             chat_messages[]
+  chat_sessions             chat_sessions[]
+  email_verification_tokens email_verification_tokens[]
+  expenses                  expenses[]
+  leaderboard_entries       leaderboard_entries?
+  merchant_tax_profiles     merchant_tax_profiles?
+  password_reset_tokens     password_reset_tokens[]
+  products                  products[]
+  refresh_tokens            refresh_tokens[]
+  transactions              transactions[]
+}

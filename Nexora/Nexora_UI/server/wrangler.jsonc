@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexora",
+  "main": "src/worker.ts",
+  // >= 2025-04-01 so Wrangler vars/secrets are exposed on process.env (with
+  // nodejs_compat), which is how config/env.ts reads its configuration.
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Static SPA (built by Vite into ../dist) served from the edge; /api/* is
+  // handled by the Worker, everything else falls back to index.html (SPA).
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+
+  // Leaderboard rebuild — Cron Triggers run in UTC; 18:00 UTC = 02:00 Asia/Manila.
+  "triggers": { "crons": ["0 18 * * *"] },
+
+  // Non-secret config (same defaults as before). SECRETS — DATABASE_URL,
+  // RESEND_API_KEY, JWT_SECRET, OPENROUTER_API_KEY, ADMIN_*_PASSWORD — are set via
+  // `wrangler secret put <NAME>` (prod) or .dev.vars (local), NOT here.
+  "vars": {
+    "EMAIL_PROVIDER": "resend",
+    "MAIL_FROM": "Nexora <noreply@email.corehoops.online>",
+    "EMAIL_MX_CHECK": "false",
+    "BUSINESS_TIMEZONE": "Asia/Manila",
+    "APP_URL": "http://localhost:5173",
+    "JWT_ACCESS_TOKEN_EXPIRATION_MS": "900000",
+    "JWT_REFRESH_TOKEN_EXPIRATION_MS": "604800000",
+    "PASSWORD_RESET_TOKEN_EXPIRATION_MS": "900000",
+    "PASSWORD_RESET_URL_BASE": "http://localhost:5173/reset-password",
+    "OTP_EXPIRATION_MS": "600000",
+    "OTP_MAX_ATTEMPTS": "5",
+    "CORS_ORIGINS": "http://localhost:5173",
+    "OPENROUTER_BASE_URL": "https://openrouter.ai/api",
+    "OPENROUTER_MODEL": "openai/gpt-oss-120b:free",
+    "AI_IDENTITY_NAME": "Nova",
+    "AI_IDENTITY_ROLE": "Business Intelligence Companion",
+    "LEADERBOARD_ENABLED": "true",
+    "TAX_VAT_RATE": "0.12",
+    "TAX_PERCENTAGE_RATE": "0.03",
+    "TAX_FLAT8_RATE": "0.08",
+    "TAX_FLAT8_EXEMPTION": "250000",
+    "TAX_MCIT_RATE": "0.02",
+    "TAX_RCIT_REGULAR_RATE": "0.20",
+    "TAX_RCIT_HIGHER_RATE": "0.25",
+    "TAX_RCIT_NET_INCOME_THRESHOLD": "5000000",
+    "TAX_RCIT_ASSET_THRESHOLD": "100000000",
+    "TAX_OSD_RATE": "0.40",
+    "TAX_VAT_THRESHOLD": "3000000",
+    "TAX_DEFAULT_ENTITY_TYPE": "INDIVIDUAL",
+    "TAX_DEFAULT_REGIME": "PERCENTAGE_3"
+  },
+
+  "observability": { "enabled": true }
+}

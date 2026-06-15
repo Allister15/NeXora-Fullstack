@@ -1,0 +1,10 @@
+node_modules
+dist
+
+# Secrets — never commit
+.env
+.dev.vars
+
+# Wrangler
+.wrangler
+.wrangler-build

@@ -6,8 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="bcf7cc0e-6f09-4b09-863f-babb8419a0a6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/dto/UserResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/dto/UserResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/NexoraBackend/src/main/java/com/project/NexoraBackend/nexora/auth/service/impl/AuthServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/Nexora/Nexora_UI/src/components/FloatingAI.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,6 +17,7 @@
   </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
+      <entry key="_C:/Users/Chris Nelson/Desktop/Projects/Nexora - Copy/oop_termproject" value="3FA6ROrEVphRacttXFxdgYkAn2P" />
       <entry key="_C:/Users/Chris Nelson/oop_termproject" value="3EYkzC9CWQJojcwNPtCiTYhMF2T" />
     </persistenceIdMap>
   </component>
@@ -54,31 +56,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;JUnit.AIIdentityServiceTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DashboardServiceTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.com.project.NexoraBackend.nexora in nexora-backend.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.nexora in nexora-backend.executor&quot;: &quot;Debug&quot;,
-    &quot;Maven.nexora-backend [test].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JUnit.AIIdentityServiceTest.executor": "Run",
+    "JUnit.DashboardServiceTest.executor": "Run",
+    "JUnit.com.project.NexoraBackend.nexora in nexora-backend.executor": "Run",
+    "JUnit.nexora in nexora-backend.executor": "Debug",
+    "Maven.nexora-backend [test].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/Chris Nelson/Desktop/Projects/Nexora - Copy/oop_termproject",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "ts.external.directory.path": "C:\\Users\\Chris Nelson\\Desktop\\Projects\\Nexora - Copy\\oop_termproject\\Nexora\\Nexora_UI\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="JUnit.nexora in nexora-backend">
     <configuration name="AIIdentityServiceTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="nexora-backend" />
@@ -168,6 +172,9 @@
       <workItem from="1780712079485" duration="1748000" />
       <workItem from="1780748856268" duration="1912000" />
       <workItem from="1780848080153" duration="632000" />
+      <workItem from="1781505519393" duration="1053000" />
+      <workItem from="1781523460317" duration="580000" />
+      <workItem from="1781538013296" duration="5379000" />
     </task>
     <servers />
   </component>
