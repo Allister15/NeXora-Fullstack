@@ -1,4 +1,5 @@
 import { BASE_URL } from "../config/api"
+import { extractApiError } from "../utils/apiError"
 
 type LoginData = {
   email: string
@@ -36,8 +37,10 @@ export async function loginUser(
   if (!response.ok) {
 
     throw new Error(
-      result.message ||
-      "Login failed"
+      extractApiError(
+        result,
+        "Invalid email or password"
+      )
     )
   }
 
@@ -68,8 +71,10 @@ export async function registerUser(
   if (!response.ok) {
 
     throw new Error(
-      result.message ||
-      "Registration failed"
+      extractApiError(
+        result,
+        "Registration failed"
+      )
     )
   }
 
@@ -130,8 +135,10 @@ export async function verifyOtp(
   if (!response.ok) {
 
     throw new Error(
-      result.message ||
-      "Verification failed"
+      extractApiError(
+        result,
+        "The verification code is invalid or has expired"
+      )
     )
   }
 
@@ -167,8 +174,10 @@ export async function resendOtp(
   if (!response.ok) {
 
     throw new Error(
-      result.message ||
-      "Failed to resend code"
+      extractApiError(
+        result,
+        "Failed to resend code"
+      )
     )
   }
 
@@ -237,8 +246,10 @@ export async function resetPassword(
   if (!response.ok) {
 
     throw new Error(
-      result.message ||
-      "Failed to reset password"
+      extractApiError(
+        result,
+        "Failed to reset password"
+      )
     )
   }
 

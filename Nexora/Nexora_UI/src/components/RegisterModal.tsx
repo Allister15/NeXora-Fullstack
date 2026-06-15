@@ -5,6 +5,11 @@ import {
 } from "react-router-dom"
 
 import {
+    Eye,
+    EyeOff,
+} from "lucide-react"
+
+import {
     registerUser,
 } from "../services/authService"
 
@@ -24,6 +29,15 @@ export default function Register() {
     const [password, setPassword] =
         useState("")
 
+    const [confirmPassword, setConfirmPassword] =
+        useState("")
+
+    const [showPassword, setShowPassword] =
+        useState(false)
+
+    const [showConfirmPassword, setShowConfirmPassword] =
+        useState(false)
+
     const [loading, setLoading] =
         useState(false)
 
@@ -38,9 +52,15 @@ export default function Register() {
 
         try {
 
-            setLoading(true)
-
             setError("")
+
+            // Passwords must match before we hit the API.
+            if (password !== confirmPassword) {
+                setError("Passwords do not match")
+                return
+            }
+
+            setLoading(true)
 
             const result =
                 await registerUser({
@@ -256,18 +276,21 @@ export default function Register() {
 
                         </label>
 
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) =>
-                                setPassword(
-                                    e.target.value
-                                )
-                            }
-                            required
-                            className="
+                        <div className="relative">
+
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                value={password}
+                                onChange={(e) =>
+                                    setPassword(
+                                        e.target.value
+                                    )
+                                }
+                                required
+                                className="
                   w-full
                   px-4 py-2.5
+                  pr-12
                   rounded-2xl
                   bg-[#f4f6f8]
                   dark:bg-[#1e293b]
@@ -276,14 +299,98 @@ export default function Register() {
                   focus:ring-2 focus:ring-cyan-500
                   transition-all
                 "
-                        />
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setShowPassword(!showPassword)
+                                }
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                className="
+                                    absolute
+                                    right-4
+                                    top-1/2
+                                    -translate-y-1/2
+                                    text-slate-500
+                                "
+                            >
+
+                                {showPassword
+                                    ? <EyeOff size={20} />
+                                    : <Eye size={20} />
+                                }
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div>
+
+                        <label className="block mb-2 font-medium text-black dark:text-white">
+
+                            Confirm Password
+
+                        </label>
+
+                        <div className="relative">
+
+                            <input
+                                type={showConfirmPassword ? "text" : "password"}
+                                value={confirmPassword}
+                                onChange={(e) =>
+                                    setConfirmPassword(
+                                        e.target.value
+                                    )
+                                }
+                                required
+                                className="
+                  w-full
+                  px-4 py-2.5
+                  pr-12
+                  rounded-2xl
+                  bg-[#f4f6f8]
+                  dark:bg-[#1e293b]
+                  border border-black/5 dark:border-white/10
+                  outline-none
+                  focus:ring-2 focus:ring-cyan-500
+                  transition-all
+                "
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setShowConfirmPassword(!showConfirmPassword)
+                                }
+                                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                className="
+                                    absolute
+                                    right-4
+                                    top-1/2
+                                    -translate-y-1/2
+                                    text-slate-500
+                                "
+                            >
+
+                                {showConfirmPassword
+                                    ? <EyeOff size={20} />
+                                    : <Eye size={20} />
+                                }
+
+                            </button>
+
+                        </div>
 
                     </div>
 
                     {/* Error */}
                     {error && (
 
-                        <div className="text-red-500 text-sm">
+                        <div className="text-red-500 text-sm whitespace-pre-line">
 
                             {error}
 

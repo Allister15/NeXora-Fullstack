@@ -33,6 +33,9 @@ export default function Register() {
   const [password, setPassword] =
     useState("")
 
+  const [confirmPassword, setConfirmPassword] =
+    useState("")
+
   const [loading, setLoading] =
     useState(false)
 
@@ -47,9 +50,15 @@ export default function Register() {
 
     try {
 
-      setLoading(true)
-
       setError("")
+
+      // Passwords must match before we hit the API.
+      if (password !== confirmPassword) {
+        setError("Passwords do not match")
+        return
+      }
+
+      setLoading(true)
 
       const result =
         await registerUser({
@@ -179,9 +188,23 @@ export default function Register() {
           </p>
         </div>
 
+        <div>
+          <label className="block mb-2 text-sm text-slate-300">
+            Confirm Password
+          </label>
+          <Input
+            type="password"
+            placeholder="Re-enter your password"
+            value={confirmPassword}
+            onChange={(e) =>
+              setConfirmPassword(e.target.value)
+            }
+          />
+        </div>
+
         {/* Error */}
         {error && (
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300 whitespace-pre-line">
             {error}
           </div>
         )}

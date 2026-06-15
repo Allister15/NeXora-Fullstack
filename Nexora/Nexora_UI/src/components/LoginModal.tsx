@@ -264,7 +264,7 @@ export default function Login() {
                     {/* Error */}
                     {error && (
 
-                        <div className="text-red-500 text-sm">
+                        <div className="text-red-500 text-sm whitespace-pre-line">
 
                             {error}
 

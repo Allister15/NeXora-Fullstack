@@ -59,8 +59,11 @@ public class GlobalExceptionHandler {
 			BadCredentialsException ex,
 			HttpServletRequest request
 	) {
+		// Spring's default message is the terse "Bad credentials"; surface a clearer,
+		// user-facing reason instead. Kept deliberately generic so it never reveals
+		// whether it was the email or the password that was wrong.
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-				buildError(HttpStatus.UNAUTHORIZED, ex.getMessage(), "INVALID_CREDENTIALS", request, null)
+				buildError(HttpStatus.UNAUTHORIZED, "Invalid email or password", "INVALID_CREDENTIALS", request, null)
 		);
 	}
 

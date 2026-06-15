@@ -147,7 +147,7 @@ export default function Login() {
 
         {/* Error */}
         {error && (
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300 whitespace-pre-line">
             {error}
           </div>
         )}

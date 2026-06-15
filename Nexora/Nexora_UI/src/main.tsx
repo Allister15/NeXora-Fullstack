@@ -6,6 +6,8 @@ import {
   BrowserRouter,
 } from "react-router-dom"
 
+import { Toaster } from "sonner"
+
 import App from "./App"
 
 import "./index.css"
@@ -25,6 +27,14 @@ ReactDOM.createRoot(
       <BrowserRouter>
 
         <App />
+
+        {/* Global toast host — required for toast.success/error calls
+            (OTP, password reset, etc.) to actually appear on screen. */}
+        <Toaster
+          position="top-center"
+          richColors
+          closeButton
+        />
 
       </BrowserRouter>
 

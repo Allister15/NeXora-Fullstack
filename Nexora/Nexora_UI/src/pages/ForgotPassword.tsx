@@ -12,6 +12,8 @@ import Button from "../components/ui/Button"
 
 import { BASE_URL } from "../config/api"
 
+import { extractApiError } from "../utils/apiError"
+
 export default function ForgotPassword() {
 
   const [email, setEmail] =
@@ -62,8 +64,10 @@ export default function ForgotPassword() {
       if (!response.ok) {
 
         throw new Error(
-          result.message ||
-          "Failed to send reset link"
+          extractApiError(
+            result,
+            "Failed to send reset link"
+          )
         )
       }
 
