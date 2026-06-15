@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nexora",
+  "name": "nexora-fullstack",
   "main": "src/worker.ts",
   // >= 2025-04-01 so Wrangler vars/secrets are exposed on process.env (with
   // nodejs_compat), which is how config/env.ts reads its configuration.
