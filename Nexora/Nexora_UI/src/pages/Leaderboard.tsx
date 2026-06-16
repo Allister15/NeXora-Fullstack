@@ -35,6 +35,12 @@ type ScopeTab = {
   suffix: string
 }
 
+// Peso amount with thousands separators and no decimals (avoids ugly trailing
+// fractions like ₱1,503,576.429 that overflowed the leaderboard cards).
+function peso(value: number | null | undefined): string {
+  return "₱" + Number(value ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })
+}
+
 const SCOPE_TABS: ScopeTab[] = [
   {
     key: "daily",
@@ -233,9 +239,9 @@ export default function Leaderboard() {
 
                   </h2>
 
-                  <p className="text-slate-500 dark:text-slate-400">
+                  <p className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
 
-                    ₱{Number(myRank.score ?? 0).toLocaleString()} {activeTab.suffix}
+                    {peso(myRank.score)} {activeTab.suffix}
 
                   </p>
 
@@ -263,12 +269,12 @@ export default function Leaderboard() {
                   🥈
                 </div>
 
-                <h3 className="font-bold text-slate-900 dark:text-white">
+                <h3 className="font-bold text-slate-900 dark:text-white truncate px-1">
                   {second?.displayName}
                 </h3>
 
-                <p className="text-slate-500 dark:text-slate-400 text-sm">
-                  ₱{Number(second?.score ?? 0).toLocaleString()}
+                <p className="text-slate-500 dark:text-slate-400 text-sm truncate px-1">
+                  {peso(second?.score)}
                 </p>
 
               </div>
@@ -280,7 +286,7 @@ export default function Leaderboard() {
                   👑
                 </div>
 
-                <h3 className="font-bold text-xl text-slate-900 dark:text-white">
+                <h3 className="font-bold text-xl text-slate-900 dark:text-white truncate px-1">
                   {first?.displayName}
                 </h3>
 
@@ -288,8 +294,8 @@ export default function Leaderboard() {
                   #{first?.rank}
                 </p>
 
-                <p className="text-slate-600 dark:text-slate-300 mt-1">
-                  ₱{Number(first?.score ?? 0).toLocaleString()}
+                <p className="text-slate-600 dark:text-slate-300 mt-1 truncate px-1">
+                  {peso(first?.score)}
                 </p>
 
               </div>
@@ -301,12 +307,12 @@ export default function Leaderboard() {
                   🥉
                 </div>
 
-                <h3 className="font-bold text-slate-900 dark:text-white">
+                <h3 className="font-bold text-slate-900 dark:text-white truncate px-1">
                   {third?.displayName}
                 </h3>
 
-                <p className="text-slate-500 dark:text-slate-400 text-sm">
-                  ₱{Number(third?.score ?? 0).toLocaleString()}
+                <p className="text-slate-500 dark:text-slate-400 text-sm truncate px-1">
+                  {peso(third?.score)}
                 </p>
 
               </div>
@@ -367,10 +373,10 @@ export default function Leaderboard() {
                 `}
                 >
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
 
                     {/* Rank Icon */}
-                    <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
 
                       {user.rank === 1 ? (
 
@@ -391,9 +397,9 @@ export default function Leaderboard() {
                     </div>
 
                     {/* User */}
-                    <div>
+                    <div className="min-w-0">
 
-                      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                      <h2 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
 
                         {user.displayName}
 
@@ -412,11 +418,11 @@ export default function Leaderboard() {
                   </div>
 
                   {/* Score */}
-                  <div className="text-right">
+                  <div className="text-right shrink-0 pl-3">
 
-                    <h2 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
+                    <h2 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400 whitespace-nowrap">
 
-                      ₱{Number(user.score ?? 0).toLocaleString()}
+                      {peso(user.score)}
 
                     </h2>
 

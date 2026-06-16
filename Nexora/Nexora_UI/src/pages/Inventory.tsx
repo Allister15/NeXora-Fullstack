@@ -389,10 +389,11 @@ export default function Inventory() {
 
         </div>
 
-        {/* Table */}
-        <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl overflow-hidden backdrop-blur-xl">
+        {/* Table — horizontal scroll on small screens so every column (incl.
+            Actions) stays reachable. Themed thin scrollbar (light + dark). */}
+        <div className="bg-white dark:bg-[#081028]/70 border border-black/10 dark:border-cyan-500/10 rounded-2xl backdrop-blur-xl overflow-x-auto [scrollbar-width:thin] [scrollbar-color:rgb(6_182_212_/_0.4)_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-cyan-500/40 hover:[&::-webkit-scrollbar-thumb]:bg-cyan-500/60">
 
-          <table className="w-full">
+          <table className="w-full min-w-[680px]">
 
             <thead className="border-b border-black/10 dark:border-cyan-500/10">
 

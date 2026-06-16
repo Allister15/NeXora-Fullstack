@@ -219,21 +219,21 @@ function buildLowStockHtml(items: LowStockItem[]): string {
     .map(
       (i) => `
           <tr>
-            <td style="padding:12px 14px;border-bottom:1px solid rgba(148,163,184,0.12);color:#e2e8f0;font-size:14px;">
+            <td style="padding:11px 8px;border-bottom:1px solid rgba(148,163,184,0.12);color:#e2e8f0;font-size:14px;word-break:break-word;">
               <div style="font-weight:600;">${escapeHtml(i.name)}</div>
               <div style="color:#64748b;font-size:11px;letter-spacing:0.5px;">SKU ${escapeHtml(i.sku)}</div>
             </td>
-            <td style="padding:12px 14px;border-bottom:1px solid rgba(148,163,184,0.12);text-align:center;">
-              <span style="display:inline-block;min-width:34px;padding:4px 10px;border-radius:9999px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-weight:700;font-size:14px;">${i.quantity}</span>
+            <td style="padding:11px 6px;border-bottom:1px solid rgba(148,163,184,0.12);text-align:center;">
+              <span style="display:inline-block;min-width:26px;padding:3px 8px;border-radius:9999px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-weight:700;font-size:13px;">${i.quantity}</span>
             </td>
-            <td style="padding:12px 14px;border-bottom:1px solid rgba(148,163,184,0.12);text-align:center;color:#94a3b8;font-size:14px;">${i.threshold}</td>
+            <td style="padding:11px 6px;border-bottom:1px solid rgba(148,163,184,0.12);text-align:center;color:#94a3b8;font-size:14px;">${i.threshold}</td>
           </tr>`,
     )
     .join("")
 
   return `
-    <div style="margin:0;padding:32px;background:#0b1120;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-      <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid rgba(6,182,212,0.25);border-radius:20px;padding:36px 32px;color:#e2e8f0;">
+    <div style="margin:0;padding:16px;background:#0b1120;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+      <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid rgba(6,182,212,0.25);border-radius:20px;padding:28px 18px;color:#e2e8f0;">
         <div style="font-size:20px;font-weight:800;color:#ffffff;margin-bottom:20px;">
           <span style="color:#22d3ee;">Nexora</span>
         </div>
@@ -249,16 +249,16 @@ function buildLowStockHtml(items: LowStockItem[]): string {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:rgba(2,6,23,0.4);border:1px solid rgba(148,163,184,0.12);border-radius:14px;overflow:hidden;margin-bottom:24px;">
           <thead>
             <tr style="background:rgba(6,182,212,0.08);">
-              <th style="padding:10px 14px;text-align:left;color:#22d3ee;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Product</th>
-              <th style="padding:10px 14px;text-align:center;color:#22d3ee;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Remaining</th>
-              <th style="padding:10px 14px;text-align:center;color:#22d3ee;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Threshold</th>
+              <th style="padding:9px 8px;text-align:left;color:#22d3ee;font-size:10px;letter-spacing:0.4px;text-transform:uppercase;">Product</th>
+              <th style="padding:9px 6px;text-align:center;color:#22d3ee;font-size:10px;letter-spacing:0.4px;text-transform:uppercase;width:52px;">Left</th>
+              <th style="padding:9px 6px;text-align:center;color:#22d3ee;font-size:10px;letter-spacing:0.4px;text-transform:uppercase;width:56px;">Min</th>
             </tr>
           </thead>
           <tbody>${rows}
           </tbody>
         </table>
         <div style="text-align:center;margin-bottom:24px;">
-          <a href="${config.appUrl}/inventory" style="display:inline-block;background:#06b6d4;color:#0b1120;font-size:15px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:14px;">
+          <a href="${config.appUrl}/inventory" style="display:inline-block;background:#06b6d4;color:#0b1120;font-size:15px;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:14px;">
             Manage Inventory
           </a>
         </div>
